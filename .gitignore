@@ -1,0 +1,39 @@
+# Android and Gradle
+.gradle/
+**/build/
+local.properties
+.kotlin/
+.externalNativeBuild/
+.cxx/
+captures/
+*.hprof
+*.iml
+*.keystore
+*.jks
+
+# IDE and operating system
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+
+# Local agent, skills, and editor tooling
+.agents/
+.claude/
+.cursor/
+**/skills/
+.github/skills/
+skills-lock.json
+
+# Explicitly keep project instructions, editor config, and CI workflow
+!.editorconfig
+!.github/copilot-instructions.md
+!.github/instructions/
+!.github/instructions/**
+!.github/workflows/android-ci.yml
+
+# Backend and local environment files
+node_modules/
+.env
+.env.*
+!.env.example

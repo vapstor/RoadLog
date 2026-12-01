@@ -1,0 +1,42 @@
+package br.com.vapstor.roadlog.di
+
+import br.com.vapstor.roadlog.BuildConfig.ROADTRIP_BASE_URL
+import br.com.vapstor.roadlog.data.remote.api.RoadtripApiService
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+import kotlinx.serialization.json.Json
+import okhttp3.MediaType.Companion.toMediaType
+import retrofit2.Retrofit
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
+
+/**
+ *  Módulo para injeção de dependência
+ */
+@Module
+@InstallIn(SingletonComponent::class)
+object NetworkModule {
+    val json =
+        Json {
+            ignoreUnknownKeys = true
+        }
+
+    val contentType = "application/json".toMediaType()
+
+    @Provides
+    @Singleton
+    fun provideRetrofit(): Retrofit =
+        Retrofit
+            .Builder()
+            .baseUrl(ROADTRIP_BASE_URL)
+            .addConverterFactory(
+                json.asConverterFactory(contentType),
+            ).build()
+
+    @Provides
+    @Singleton
+    fun provideRoadtripApiService(retrofit: Retrofit): RoadtripApiService =
+        retrofit.create(RoadtripApiService::class.java)
+}

@@ -1,0 +1,143 @@
+package br.com.vapstor.roadlog.presentation.roadtripdetail
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import br.com.vapstor.roadlog.domain.model.Roadtrip
+import br.com.vapstor.roadlog.presentation.components.CityAccordionCard
+import br.com.vapstor.roadlog.util.RoadtripConstants
+
+@Composable
+fun RoadtripDetailScreen(
+    viewModel: RoadtripDetailViewModel,
+    modifier: Modifier = Modifier,
+    @Suppress("UNUSED_PARAMETER") onBackClick: () -> Unit = {},
+) {
+    // A tela acompanha o estado apenas enquanto está ativa no ciclo de vida Android.
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val roadtrip = uiState.roadtrip
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+    ) { innerPadding ->
+        PullToRefreshBox(
+            isRefreshing = uiState.isRefreshing,
+            onRefresh = { viewModel.refresh() },
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+        ) {
+            if (roadtrip == null) {
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState()),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = uiState.errorMessage ?: "Roadtrip não encontrada.",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(24.dp),
+                    )
+                }
+            } else {
+                RoadtripDetailContent(roadtrip = roadtrip)
+            }
+        }
+    }
+}
+
+@Composable
+private fun RoadtripDetailContent(
+    roadtrip: Roadtrip,
+    modifier: Modifier = Modifier,
+) {
+    // A ordenação e a cidade atual só são recalculadas quando a lista de cidades muda.
+    val sortedCities = remember(roadtrip.cities) { roadtrip.cities.sortedBy { it.order } }
+    val currentCityId =
+        remember(sortedCities) {
+            // A primeira cidade com atividade pendente guia a expansão; se acabou, fica a última.
+            sortedCities
+                .firstOrNull { city ->
+                    city.events.any {
+                        it.status != RoadtripConstants.STATUS_COMPLETED &&
+                            it.status != RoadtripConstants.STATUS_SKIPPED
+                    }
+                }?.id ?: sortedCities.lastOrNull()?.id
+        }
+
+    var expandedCityIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+
+    // Ao mudar a cidade atual, o accordion a abre; toques do usuário valem até essa mudança.
+    LaunchedEffect(currentCityId) {
+        if (currentCityId != null) {
+            expandedCityIds = setOf(currentCityId)
+        }
+    }
+
+    // A sequência da barra segue a ordem das cidades e dos eventos em cada cidade.
+    val eventStatuses =
+        remember(sortedCities) {
+            sortedCities.flatMap { city -> city.events.map { it.status } }
+        }
+
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        item {
+            RoadtripDetailHeader(
+                title = roadtrip.title,
+                eventStatuses = eventStatuses,
+            )
+        }
+
+        items(
+            items = sortedCities,
+            key = { it.id },
+        ) { city ->
+            val isExpanded = expandedCityIds.contains(city.id)
+            CityAccordionCard(
+                cityName = city.name,
+                cityOrder = city.order,
+                completedCount = city.events.count { it.status == RoadtripConstants.STATUS_COMPLETED },
+                skippedCount = city.events.count { it.status == RoadtripConstants.STATUS_SKIPPED },
+                totalCount = city.events.size,
+                isExpanded = isExpanded,
+                onToggleExpand = {
+                    expandedCityIds =
+                        if (isExpanded) {
+                            expandedCityIds - city.id
+                        } else {
+                            expandedCityIds + city.id
+                        }
+                },
+                content = { CityEventsSection(events = city.events) },
+            )
+        }
+    }
+}
