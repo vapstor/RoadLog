@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material3.CircularProgressIndicator
@@ -24,10 +22,10 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import br.com.vapstor.roadlog.presentation.components.RoadtripFeedbackBanner
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -35,6 +33,7 @@ fun HomeContent(
     uiState: HomeUiState,
     onRefresh: () -> Unit,
     onSelectRoadtrip: (String) -> Unit,
+    onDismissError: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     // Os estados vazios e de erro ficam separados do conteúdo para não esconder dados existentes.
@@ -53,20 +52,6 @@ fun HomeContent(
                 }
             }
 
-            uiState.errorMessage != null && uiState.roadtrips.isEmpty() -> {
-                HomeMessage(
-                    message = uiState.errorMessage,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
-
-            uiState.roadtrips.isEmpty() -> {
-                HomeMessage(
-                    message = "Nenhuma roadtrip encontrada.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
             else -> {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
@@ -77,39 +62,39 @@ fun HomeContent(
                         HeaderSection()
                     }
 
-                    items(
-                        items = uiState.roadtrips,
-                        key = { it.id },
-                    ) { roadtrip ->
-                        RoadtripCard(
-                            roadtrip = roadtrip,
-                            onClick = { onSelectRoadtrip(roadtrip.id) },
-                        )
+                    uiState.errorMessage?.let { message ->
+                        item(key = "feedback") {
+                            RoadtripFeedbackBanner(
+                                message = message,
+                                onDismiss = onDismissError,
+                                onRetry = onRefresh,
+                            )
+                        }
+                    }
+
+                    if (uiState.roadtrips.isEmpty()) {
+                        item(key = "empty_state") {
+                            Text(
+                                text = "Nenhuma roadtrip encontrada.",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(vertical = 32.dp),
+                            )
+                        }
+                    } else {
+                        items(
+                            items = uiState.roadtrips,
+                            key = { it.id },
+                        ) { roadtrip ->
+                            RoadtripCard(
+                                roadtrip = roadtrip,
+                                onClick = { onSelectRoadtrip(roadtrip.id) },
+                            )
+                        }
                     }
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun HomeMessage(
-    message: String,
-    color: Color,
-) {
-    Box(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = message,
-            style = MaterialTheme.typography.bodyLarge,
-            color = color,
-            modifier = Modifier.padding(24.dp),
-        )
     }
 }
 

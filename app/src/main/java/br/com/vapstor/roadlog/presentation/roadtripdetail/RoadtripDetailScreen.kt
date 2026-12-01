@@ -1,7 +1,7 @@
 package br.com.vapstor.roadlog.presentation.roadtripdetail
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -19,12 +19,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import br.com.vapstor.roadlog.domain.model.City
 import br.com.vapstor.roadlog.domain.model.Roadtrip
+import br.com.vapstor.roadlog.presentation.PresentationConstants
 import br.com.vapstor.roadlog.presentation.components.CityAccordionCard
+import br.com.vapstor.roadlog.presentation.components.RoadtripFeedbackBanner
 import br.com.vapstor.roadlog.util.RoadtripConstants
 
 @Composable
@@ -49,22 +51,39 @@ fun RoadtripDetailScreen(
                     .padding(innerPadding),
         ) {
             if (roadtrip == null) {
-                Box(
+                Column(
                     modifier =
                         Modifier
                             .fillMaxSize()
-                            .verticalScroll(rememberScrollState()),
-                    contentAlignment = Alignment.Center,
+                            .verticalScroll(rememberScrollState())
+                            .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
+                    uiState.errorMessage?.let { message ->
+                        RoadtripFeedbackBanner(
+                            message = message,
+                            onDismiss = viewModel::dismissError,
+                            onRetry = { viewModel.refresh() },
+                        )
+                    }
                     Text(
-                        text = uiState.errorMessage ?: "Roadtrip não encontrada.",
+                        text =
+                            if (uiState.errorMessage == null) {
+                                PresentationConstants.ROADTRIP_NOT_FOUND_MESSAGE
+                            } else {
+                                PresentationConstants.ROADTRIP_LOCAL_DATA_UNAVAILABLE_MESSAGE
+                            },
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(24.dp),
                     )
                 }
             } else {
-                RoadtripDetailContent(roadtrip = roadtrip)
+                RoadtripDetailContent(
+                    roadtrip = roadtrip,
+                    errorMessage = uiState.errorMessage,
+                    onDismissError = viewModel::dismissError,
+                    onRetry = { viewModel.refresh() },
+                )
             }
         }
     }
@@ -73,10 +92,23 @@ fun RoadtripDetailScreen(
 @Composable
 private fun RoadtripDetailContent(
     roadtrip: Roadtrip,
+    errorMessage: String?,
+    onDismissError: () -> Unit,
+    onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // A ordenação e a cidade atual só são recalculadas quando a lista de cidades muda.
     val sortedCities = remember(roadtrip.cities) { roadtrip.cities.sortedBy { it.order } }
+    val cityProgress =
+        remember(sortedCities) {
+            sortedCities.map { city ->
+                CityProgress(
+                    city = city,
+                    completedCount = city.events.count { it.status == RoadtripConstants.STATUS_COMPLETED },
+                    skippedCount = city.events.count { it.status == RoadtripConstants.STATUS_SKIPPED },
+                )
+            }
+        }
     val currentCityId =
         remember(sortedCities) {
             // A primeira cidade com atividade pendente guia a expansão; se acabou, fica a última.
@@ -109,6 +141,16 @@ private fun RoadtripDetailContent(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        errorMessage?.let { message ->
+            item(key = "feedback") {
+                RoadtripFeedbackBanner(
+                    message = message,
+                    onDismiss = onDismissError,
+                    onRetry = onRetry,
+                )
+            }
+        }
+
         item {
             RoadtripDetailHeader(
                 title = roadtrip.title,
@@ -117,15 +159,16 @@ private fun RoadtripDetailContent(
         }
 
         items(
-            items = sortedCities,
-            key = { it.id },
-        ) { city ->
+            items = cityProgress,
+            key = { it.city.id },
+        ) { progress ->
+            val city = progress.city
             val isExpanded = expandedCityIds.contains(city.id)
             CityAccordionCard(
                 cityName = city.name,
                 cityOrder = city.order,
-                completedCount = city.events.count { it.status == RoadtripConstants.STATUS_COMPLETED },
-                skippedCount = city.events.count { it.status == RoadtripConstants.STATUS_SKIPPED },
+                completedCount = progress.completedCount,
+                skippedCount = progress.skippedCount,
                 totalCount = city.events.size,
                 isExpanded = isExpanded,
                 onToggleExpand = {
@@ -141,3 +184,9 @@ private fun RoadtripDetailContent(
         }
     }
 }
+
+private data class CityProgress(
+    val city: City,
+    val completedCount: Int,
+    val skippedCount: Int,
+)

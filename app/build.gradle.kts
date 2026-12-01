@@ -31,7 +31,7 @@ android {
             buildConfigField(
                 "String",
                 "ROADTRIP_BASE_URL",
-                "\"http://localhost:3000/api/\"",
+                "\"https://lobby-joseph-html-circles.trycloudflare.com/api/\"",
             )
         }
         release {
@@ -60,6 +60,8 @@ dependencies {
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.hilt.work)
+    implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.material)
     implementation(libs.retrofit)
     implementation(libs.retrofitScalars)
@@ -81,6 +83,7 @@ dependencies {
     implementation(libs.room)
     ksp(libs.room.compiler)
     ksp(libs.hilt.compiler)
+    ksp(libs.androidx.hilt.compiler)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)

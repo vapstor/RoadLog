@@ -2,12 +2,17 @@ package br.com.vapstor.roadlog.presentation.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import br.com.vapstor.roadlog.data.sync.NetworkMonitor
+import br.com.vapstor.roadlog.domain.model.RoadtripSyncErrorType
+import br.com.vapstor.roadlog.domain.model.RoadtripSyncException
 import br.com.vapstor.roadlog.domain.usecase.GetRoadtripsUseCase
 import br.com.vapstor.roadlog.domain.usecase.RefreshRoadtripsUseCase
 import br.com.vapstor.roadlog.presentation.PresentationConstants
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlin.system.measureTimeMillis
+import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -29,6 +34,7 @@ class HomeViewModel
     constructor(
         private val getRoadtripsUseCase: GetRoadtripsUseCase,
         private val refreshRoadtripsUseCase: RefreshRoadtripsUseCase,
+        private val networkMonitor: NetworkMonitor,
     ) : ViewModel() {
         private val isLoading = MutableStateFlow(true)
         private val errorMessage = MutableStateFlow<String?>(null)
@@ -39,7 +45,7 @@ class HomeViewModel
             getRoadtripsUseCase()
                 .catch { throwable ->
                     isLoading.value = false
-                    errorMessage.value = throwable.message ?: "Erro ao carregar roadtrips"
+                    errorMessage.value = PresentationConstants.errorMessage(throwable)
                     emit(emptyList())
                 }.map { roadtrips ->
                     roadtrips.map { roadtrip ->
@@ -75,8 +81,26 @@ class HomeViewModel
             selectedRoadtripId.value = roadtripId
         }
 
+        fun dismissError() {
+            errorMessage.value = null
+        }
+
         init {
             refresh(minDurationMs = 0L)
+            viewModelScope.launch {
+                networkMonitor.networkAvailable.collect {
+                    errorMessage.value = null
+                }
+            }
+
+            viewModelScope.launch {
+                networkMonitor.networkLost.collect {
+                    errorMessage.value =
+                        PresentationConstants.errorMessage(
+                            RoadtripSyncException(RoadtripSyncErrorType.CONNECTION),
+                        )
+                }
+            }
         }
 
         fun refresh(minDurationMs: Long = PresentationConstants.MIN_REFRESH_DURATION_MS) {
@@ -86,14 +110,21 @@ class HomeViewModel
                 // Mantém o indicador visível pelo tempo mínimo, mesmo com resposta local rápida.
                 val elapsed =
                     measureTimeMillis {
-                        refreshRoadtripsUseCase()
-                            .onFailure { throwable ->
-                                errorMessage.value = throwable.message ?: "Erro ao sincronizar roadtrips"
+                        val result =
+                            try {
+                                refreshRoadtripsUseCase()
+                            } catch (cancellation: CancellationException) {
+                                throw cancellation
+                            } catch (exception: Exception) {
+                                Result.failure(exception)
                             }
+                        result.onFailure { throwable ->
+                            errorMessage.value = PresentationConstants.errorMessage(throwable)
+                        }
                     }
                 val remaining = (minDurationMs - elapsed).coerceAtLeast(0L)
                 if (remaining > 0) {
-                    delay(remaining)
+                    delay(remaining.milliseconds)
                 }
                 isLoading.value = false
             }

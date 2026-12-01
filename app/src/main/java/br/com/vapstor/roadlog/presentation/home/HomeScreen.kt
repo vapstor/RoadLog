@@ -11,6 +11,7 @@ fun HomeScreen(
     uiState: HomeUiState,
     onRefresh: () -> Unit,
     onSelectRoadtrip: (String) -> Unit,
+    onDismissError: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -19,6 +20,7 @@ fun HomeScreen(
         HomeContent(
             uiState = uiState,
             onRefresh = onRefresh,
+            onDismissError = onDismissError,
             onSelectRoadtrip = onSelectRoadtrip,
             modifier = Modifier.padding(innerPadding),
         )
