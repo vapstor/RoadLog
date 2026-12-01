@@ -17,7 +17,8 @@ fun HomeRoute(
 
     HomeScreen(
         uiState = uiState,
-        onRefresh = homeViewModel::refresh,
+        onRefresh = { homeViewModel.refresh() },
+        onDismissError = homeViewModel::dismissError,
         onSelectRoadtrip = { roadtripId ->
             homeViewModel.onSelectRoadtrip(roadtripId)
             onRoadtripClick(roadtripId)
