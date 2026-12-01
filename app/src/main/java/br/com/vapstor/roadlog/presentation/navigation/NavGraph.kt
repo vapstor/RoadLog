@@ -48,8 +48,7 @@ fun NavGraph(
             exitTransition = { fadeOut() },
             popEnterTransition = { fadeIn() },
             popExitTransition = { fadeOut() },
-        )
-        {
+        ) {
             BackHandler {
                 navController.popBackStack()
             }

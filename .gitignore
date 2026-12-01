@@ -32,8 +32,7 @@ skills-lock.json
 !.github/instructions/**
 !.github/workflows/android-ci.yml
 
-# Backend and local environment files
-node_modules/
+# Local environment / secrets
 .env
 .env.*
 !.env.example
