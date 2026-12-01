@@ -1,9 +1,9 @@
 package br.com.vapstor.roadlog.presentation.navigation
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
@@ -33,8 +33,8 @@ fun NavGraph(
         modifier = modifier,
     ) {
         composable<HomeDestination>(
-            exitTransition = { fadeOut() },
-            popEnterTransition = { fadeIn() },
+            exitTransition = { slideOutHorizontally(animationSpec = tween(220)) { -it } },
+            popEnterTransition = { slideInHorizontally(animationSpec = tween(220)) { -it } },
         ) {
             HomeRoute(
                 onRoadtripClick = { roadtripId ->
@@ -44,10 +44,10 @@ fun NavGraph(
         }
 
         composable<RoadtripDetailDestination>(
-            enterTransition = { slideInHorizontally { fullWidth -> fullWidth } + fadeIn() },
-            exitTransition = { fadeOut() },
-            popEnterTransition = { fadeIn() },
-            popExitTransition = { fadeOut() },
+            enterTransition = { slideInHorizontally(animationSpec = tween(220)) { fullWidth -> fullWidth } },
+            exitTransition = { slideOutHorizontally(animationSpec = tween(220)) { fullWidth -> fullWidth } },
+            popEnterTransition = { slideInHorizontally(animationSpec = tween(220)) { -it } },
+            popExitTransition = { slideOutHorizontally(animationSpec = tween(220)) { it } },
         ) {
             BackHandler {
                 navController.popBackStack()
