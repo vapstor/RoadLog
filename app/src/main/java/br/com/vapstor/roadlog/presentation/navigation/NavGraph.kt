@@ -24,6 +24,8 @@ data class RoadtripDetailDestination(
 
 @Composable
 fun NavGraph(
+    isDarkTheme: Boolean = false,
+    onToggleTheme: () -> Unit = {},
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
 ) {
@@ -37,6 +39,8 @@ fun NavGraph(
             popEnterTransition = { slideInHorizontally(animationSpec = tween(220)) { -it } },
         ) {
             HomeRoute(
+                isDarkTheme = isDarkTheme,
+                onToggleTheme = onToggleTheme,
                 onRoadtripClick = { roadtripId ->
                     navController.navigate(RoadtripDetailDestination(roadtripId = roadtripId))
                 },
@@ -54,6 +58,8 @@ fun NavGraph(
             }
 
             RoadtripDetailRoute(
+                isDarkTheme = isDarkTheme,
+                onToggleTheme = onToggleTheme,
                 onBackClick = {
                     navController.popBackStack()
                 },

@@ -27,12 +27,15 @@ import br.com.vapstor.roadlog.domain.model.Roadtrip
 import br.com.vapstor.roadlog.presentation.PresentationConstants
 import br.com.vapstor.roadlog.presentation.components.CityAccordionCard
 import br.com.vapstor.roadlog.presentation.components.ConnectionStatusBar
+import br.com.vapstor.roadlog.presentation.components.RoadLogTopAppBar
 import br.com.vapstor.roadlog.presentation.components.RoadtripFeedbackBanner
 import br.com.vapstor.roadlog.util.Constants
 
 @Composable
 fun RoadtripDetailScreen(
     viewModel: RoadtripDetailViewModel,
+    isDarkTheme: Boolean = false,
+    onToggleTheme: () -> Unit = {},
     modifier: Modifier = Modifier,
     @Suppress("UNUSED_PARAMETER") onBackClick: () -> Unit = {},
 ) {
@@ -46,6 +49,12 @@ fun RoadtripDetailScreen(
             ConnectionStatusBar(
                 connectionStatus = uiState.connectionStatus,
                 hasPendingSync = uiState.hasPendingSync,
+            )
+        },
+        topBar = {
+            RoadLogTopAppBar(
+                isDarkTheme = isDarkTheme,
+                onToggleTheme = onToggleTheme,
             )
         },
     ) { innerPadding ->

@@ -14,4 +14,6 @@ object Constants {
     const val API_CONTENT_TYPE = "application/json"
     const val SYNC_WORK_NAME = "sync_roadtrips_work"
     const val ISO_DATE_PATTERN = "dd/MM/yyyy HH:mm"
+    const val THEME_PREFERENCES = "roadlog_theme_preferences"
+    const val THEME_DARK_KEY = "dark_theme"
 }

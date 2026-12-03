@@ -6,11 +6,14 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import br.com.vapstor.roadlog.presentation.components.ConnectionStatusBar
+import br.com.vapstor.roadlog.presentation.components.RoadLogTopAppBar
 
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
     uiState: HomeUiState,
+    isDarkTheme: Boolean = false,
+    onToggleTheme: () -> Unit = {},
     onRefresh: () -> Unit,
     onSelectRoadtrip: (String) -> Unit,
     onDismissError: () -> Unit = {},
@@ -21,6 +24,12 @@ fun HomeScreen(
             ConnectionStatusBar(
                 connectionStatus = uiState.connectionStatus,
                 hasPendingSync = uiState.hasPendingSync,
+            )
+        },
+        topBar = {
+            RoadLogTopAppBar(
+                isDarkTheme = isDarkTheme,
+                onToggleTheme = onToggleTheme,
             )
         },
     ) { innerPadding ->
