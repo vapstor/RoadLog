@@ -10,8 +10,11 @@ import java.util.logging.Logger
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /**
  *  Classe responsável por monitorar a conectividade de rede e acionar a sincronização de roadtrips quando a internet estiver disponível.
@@ -28,11 +31,21 @@ class NetworkMonitor
 
         private var callback: ConnectivityManager.NetworkCallback? = null
 
+        private val _isOnline = MutableStateFlow(checkInitialOnlineState())
+        val isOnline: StateFlow<Boolean> = _isOnline.asStateFlow()
+
         private val _networkAvailable = MutableSharedFlow<Unit>(replay = 0, extraBufferCapacity = 1)
         val networkAvailable: SharedFlow<Unit> = _networkAvailable.asSharedFlow()
 
         private val _networkLost = MutableSharedFlow<Unit>(replay = 0, extraBufferCapacity = 1)
         val networkLost: SharedFlow<Unit> = _networkLost.asSharedFlow()
+
+        private fun checkInitialOnlineState(): Boolean {
+            val activeNetworkCapabilities =
+                connectivityManager.activeNetwork?.let(connectivityManager::getNetworkCapabilities)
+            return activeNetworkCapabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true &&
+                activeNetworkCapabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        }
 
         fun start() {
             if (callback != null) return
@@ -52,6 +65,7 @@ class NetworkMonitor
                         Logger
                             .getLogger(NetworkMonitor::class.java.name)
                             .info("Network available, scheduling roadtrip sync")
+                        _isOnline.value = true
                         _networkAvailable.tryEmit(Unit)
                         syncScheduler.scheduleSync()
                     }
@@ -60,6 +74,7 @@ class NetworkMonitor
                         Logger
                             .getLogger(NetworkMonitor::class.java.name)
                             .info("Network lost")
+                        _isOnline.value = false
                         _networkLost.tryEmit(Unit)
                         super.onLost(network)
                     }
@@ -73,12 +88,9 @@ class NetworkMonitor
             callback = networkCallback
 
             // Aciona uma sincronização também quando a rede já estava disponível ao iniciar o app.
-            val activeNetworkCapabilities =
-                connectivityManager.activeNetwork?.let(connectivityManager::getNetworkCapabilities)
-            if (
-                activeNetworkCapabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true &&
-                activeNetworkCapabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
-            ) {
+            val initialOnline = checkInitialOnlineState()
+            _isOnline.value = initialOnline
+            if (initialOnline) {
                 _networkAvailable.tryEmit(Unit)
                 syncScheduler.scheduleSync()
             }

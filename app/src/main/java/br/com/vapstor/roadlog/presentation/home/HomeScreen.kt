@@ -5,17 +5,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import br.com.vapstor.roadlog.presentation.components.ConnectionStatusBar
 
 @Composable
 fun HomeScreen(
+    modifier: Modifier = Modifier,
     uiState: HomeUiState,
     onRefresh: () -> Unit,
     onSelectRoadtrip: (String) -> Unit,
     onDismissError: () -> Unit = {},
-    modifier: Modifier = Modifier,
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        bottomBar = {
+            ConnectionStatusBar(connectionStatus = uiState.connectionStatus)
+        },
     ) { innerPadding ->
         HomeContent(
             uiState = uiState,

@@ -17,6 +17,10 @@ internal object PresentationConstants {
     const val ROADTRIP_NOT_FOUND_MESSAGE = "Roadtrip não encontrada."
     const val ROADTRIP_LOCAL_DATA_UNAVAILABLE_MESSAGE = "Os dados locais desta roadtrip não estão disponíveis."
 
+    const val STATUS_CONNECTED = "Conectado"
+    const val STATUS_SERVER_DISCONNECTED = "Desconectado do servidor"
+    const val STATUS_OFFLINE = "Offline — modo local"
+
     fun errorMessage(throwable: Throwable): String =
         when ((throwable as? RoadtripSyncException)?.type) {
             RoadtripSyncErrorType.CONNECTION -> CONNECTION_ERROR_MESSAGE
