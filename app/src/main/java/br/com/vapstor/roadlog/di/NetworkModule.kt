@@ -2,6 +2,7 @@ package br.com.vapstor.roadlog.di
 
 import br.com.vapstor.roadlog.BuildConfig.ROADTRIP_BASE_URL
 import br.com.vapstor.roadlog.data.remote.api.RoadtripApiService
+import br.com.vapstor.roadlog.util.Constants
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -23,7 +24,7 @@ object NetworkModule {
             ignoreUnknownKeys = true
         }
 
-    val contentType = "application/json".toMediaType()
+    val contentType = Constants.API_CONTENT_TYPE.toMediaType()
 
     @Provides
     @Singleton

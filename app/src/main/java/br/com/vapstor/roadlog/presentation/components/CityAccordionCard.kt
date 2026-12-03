@@ -30,6 +30,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import br.com.vapstor.roadlog.presentation.PresentationConstants
 
 /**
  * Cabeçalho e container expansível de uma cidade.
@@ -129,7 +130,12 @@ fun CityAccordionCard(
 
                     Icon(
                         imageVector = Icons.Rounded.KeyboardArrowDown,
-                        contentDescription = if (isExpanded) "Colapsar cidade" else "Expandir cidade",
+                        contentDescription =
+                            if (isExpanded) {
+                                PresentationConstants.COLLAPSE_CITY_DESCRIPTION
+                            } else {
+                                PresentationConstants.EXPAND_CITY_DESCRIPTION
+                            },
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.rotate(rotationState),
                     )

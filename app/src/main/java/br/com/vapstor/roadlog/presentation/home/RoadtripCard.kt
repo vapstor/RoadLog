@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import br.com.vapstor.roadlog.domain.model.Roadtrip
+import br.com.vapstor.roadlog.presentation.PresentationConstants
 
 @Composable
 internal fun RoadtripCard(
@@ -79,7 +80,7 @@ internal fun RoadtripCard(
 
             Icon(
                 imageVector = Icons.Rounded.ChevronRight,
-                contentDescription = "Ver detalhes",
+                contentDescription = PresentationConstants.VIEW_DETAILS_DESCRIPTION,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

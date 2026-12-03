@@ -11,4 +11,5 @@ data class HomeUiState(
     val selectedRoadtripId: String? = null,
     val errorMessage: String? = null,
     val connectionStatus: ConnectionStatus = ConnectionStatus.CONNECTED,
+    val hasPendingSync: Boolean = false,
 )

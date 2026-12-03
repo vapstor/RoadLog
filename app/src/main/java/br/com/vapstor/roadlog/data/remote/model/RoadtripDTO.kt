@@ -26,4 +26,5 @@ data class EventDto(
     val title: String,
     val status: String,
     val updatedAt: String,
+    val isPendingSync: Boolean = false,
 )

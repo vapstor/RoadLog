@@ -7,4 +7,8 @@ interface RoadtripRepo {
     fun observeRoadtrips(): Flow<List<Roadtrip>>
 
     suspend fun refreshRoadtrips(): Result<Unit>
+
+    suspend fun getEventStatus(eventId: String): String?
+
+    suspend fun updateEventStatus(eventId: String, newStatus: String)
 }

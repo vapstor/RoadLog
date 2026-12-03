@@ -8,6 +8,7 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkRequest
+import br.com.vapstor.roadlog.util.Constants
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -44,13 +45,12 @@ class RoadtripSyncScheduler
             //  UNIQUE_WORK_NAME: Nome único para o trabalho, permitindo que o WorkManager identifique e gerencie o trabalho corretamente
             //  ExistingWorkPolicy.KEEP: Se já houver um trabalho com o mesmo nome em execução, a nova solicitação será ignorada
             WorkManager.getInstance(context).enqueueUniqueWork(
-                UNIQUE_WORK_NAME,
+                Constants.SYNC_WORK_NAME,
                 ExistingWorkPolicy.KEEP,
                 request,
             )
         }
 
         companion object {
-            private const val UNIQUE_WORK_NAME = "sync_roadtrips_work"
         }
     }

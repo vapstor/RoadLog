@@ -37,4 +37,5 @@ fun EventEntity.toDomain(): Event =
         title = title,
         status = status,
         updatedAt = updatedAt,
+        isPendingSync = isPendingSync,
     )

@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import br.com.vapstor.roadlog.presentation.PresentationConstants
 
 @Composable
 @Preview(showBackground = true)
@@ -72,7 +73,7 @@ fun RoadtripFeedbackBanner(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
-                            contentDescription = "Dispensar mensagem",
+                            contentDescription = PresentationConstants.DISMISS_MESSAGE_DESCRIPTION,
                             tint = MaterialTheme.colorScheme.onErrorContainer,
                         )
                     }
@@ -85,7 +86,7 @@ fun RoadtripFeedbackBanner(
                         .align(Alignment.End)
                         .offset(y = (-4).dp),
             ) {
-                Text("Tentar novamente")
+                Text(PresentationConstants.RETRY_BUTTON_TEXT)
             }
         }
     }

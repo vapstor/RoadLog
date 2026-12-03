@@ -16,6 +16,23 @@ internal object PresentationConstants {
 
     const val ROADTRIP_NOT_FOUND_MESSAGE = "Roadtrip não encontrada."
     const val ROADTRIP_LOCAL_DATA_UNAVAILABLE_MESSAGE = "Os dados locais desta roadtrip não estão disponíveis."
+    const val PENDING_SYNC_LABEL = "Pendente de sincronização."
+
+    const val EMPTY_EVENTS_MESSAGE = "Sem eventos cadastrados."
+    const val EMPTY_ROADTRIPS_MESSAGE = "Nenhuma roadtrip encontrada."
+    const val HOME_TITLE = "Minhas Roadtrips"
+    const val HOME_SUBTITLE = "Selecione uma viagem para ver o roteiro completo"
+    const val COLLAPSE_CITY_DESCRIPTION = "Colapsar cidade"
+    const val EXPAND_CITY_DESCRIPTION = "Expandir cidade"
+    const val STATUS_DESC_COMPLETED = "Concluído"
+    const val STATUS_DESC_IN_PROGRESS = "Em andamento"
+    const val STATUS_DESC_PENDING = "Pendente"
+    const val STATUS_DESC_SKIPPED = "Ignorado"
+    const val DISMISS_MESSAGE_DESCRIPTION = "Dispensar mensagem"
+    const val RETRY_BUTTON_TEXT = "Tentar novamente"
+    const val VIEW_DETAILS_DESCRIPTION = "Ver detalhes"
+    const val SKIP_EVENT_DESCRIPTION = "Pular evento"
+    const val UN_SKIP_EVENT_DESCRIPTION = "Desfazer pulo"
 
     const val STATUS_CONNECTED = "Conectado"
     const val STATUS_SERVER_DISCONNECTED = "Desconectado do servidor"

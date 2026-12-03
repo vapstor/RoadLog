@@ -9,4 +9,5 @@ data class RoadtripDetailUiState(
     val isRefreshing: Boolean = false,
     val errorMessage: String? = null,
     val connectionStatus: ConnectionStatus = ConnectionStatus.CONNECTED,
+    val hasPendingSync: Boolean = false,
 )
