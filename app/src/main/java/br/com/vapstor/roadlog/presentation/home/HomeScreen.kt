@@ -18,7 +18,10 @@ fun HomeScreen(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         bottomBar = {
-            ConnectionStatusBar(connectionStatus = uiState.connectionStatus)
+            ConnectionStatusBar(
+                connectionStatus = uiState.connectionStatus,
+                hasPendingSync = uiState.hasPendingSync,
+            )
         },
     ) { innerPadding ->
         HomeContent(

@@ -14,7 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import br.com.vapstor.roadlog.presentation.components.RoadtripProgressBar
-import br.com.vapstor.roadlog.util.RoadtripConstants
+import br.com.vapstor.roadlog.util.Constants
 
 @Composable
 internal fun RoadtripDetailHeader(
@@ -22,9 +22,9 @@ internal fun RoadtripDetailHeader(
     eventStatuses: List<String>,
 ) {
     val completedCount =
-        remember(eventStatuses) { eventStatuses.count { it == RoadtripConstants.STATUS_COMPLETED } }
+        remember(eventStatuses) { eventStatuses.count { it == Constants.STATUS_COMPLETED } }
     val skippedCount =
-        remember(eventStatuses) { eventStatuses.count { it == RoadtripConstants.STATUS_SKIPPED } }
+        remember(eventStatuses) { eventStatuses.count { it == Constants.STATUS_SKIPPED } }
     val totalCount = eventStatuses.size
     val progress = if (totalCount > 0) completedCount.toFloat() / totalCount else 0f
     val summary =

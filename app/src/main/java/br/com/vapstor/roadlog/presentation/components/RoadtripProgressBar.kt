@@ -14,7 +14,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import br.com.vapstor.roadlog.util.RoadtripConstants
+import br.com.vapstor.roadlog.util.Constants
 
 @Composable
 fun RoadtripProgressBar(
@@ -41,8 +41,8 @@ fun RoadtripProgressBar(
         eventStatuses.forEach { status ->
             val segmentColor =
                 when (status) {
-                    RoadtripConstants.STATUS_COMPLETED -> MaterialTheme.colorScheme.primary
-                    RoadtripConstants.STATUS_SKIPPED -> MaterialTheme.colorScheme.tertiary
+                    Constants.STATUS_COMPLETED -> MaterialTheme.colorScheme.primary
+                    Constants.STATUS_SKIPPED -> MaterialTheme.colorScheme.tertiary
                     else -> MaterialTheme.colorScheme.surfaceContainerHighest
                 }
 

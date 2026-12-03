@@ -23,4 +23,5 @@ data class EventEntity(
     val title: String,
     val status: String,
     val updatedAt: String,
+    val isPendingSync: Boolean = false,
 )

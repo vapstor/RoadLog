@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import br.com.vapstor.roadlog.presentation.PresentationConstants
 import br.com.vapstor.roadlog.presentation.components.RoadtripFeedbackBanner
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -75,7 +76,7 @@ fun HomeContent(
                     if (uiState.roadtrips.isEmpty()) {
                         item(key = "empty_state") {
                             Text(
-                                text = "Nenhuma roadtrip encontrada.",
+                                text = PresentationConstants.EMPTY_ROADTRIPS_MESSAGE,
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(vertical = 32.dp),
@@ -111,7 +112,7 @@ private fun HeaderSection() {
                 tint = MaterialTheme.colorScheme.primary,
             )
             Text(
-                text = "Minhas Roadtrips",
+                text = PresentationConstants.HOME_TITLE,
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground,
@@ -119,7 +120,7 @@ private fun HeaderSection() {
         }
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "Selecione uma viagem para ver o roteiro completo",
+            text = PresentationConstants.HOME_SUBTITLE,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

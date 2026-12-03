@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room3.Room
 import br.com.vapstor.roadlog.data.local.RoadtripDao
 import br.com.vapstor.roadlog.data.local.RoadtripDatabase
+import br.com.vapstor.roadlog.util.Constants
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -23,7 +24,7 @@ object DatabaseModule {
             .databaseBuilder(
                 context = context,
                 klass = RoadtripDatabase::class.java,
-                name = "roadlog.db",
+                name = Constants.DATABASE_NAME,
             ).build()
 
     @Provides

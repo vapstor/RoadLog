@@ -2,7 +2,10 @@ package br.com.vapstor.roadlog.presentation.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import br.com.vapstor.roadlog.data.mapper.RoadtripSyncErrorMapper
 import br.com.vapstor.roadlog.data.sync.NetworkMonitor
+import br.com.vapstor.roadlog.domain.model.RoadtripSyncErrorType
+import br.com.vapstor.roadlog.domain.model.RoadtripSyncException
 import br.com.vapstor.roadlog.domain.usecase.GetRoadtripsUseCase
 import br.com.vapstor.roadlog.domain.usecase.RefreshRoadtripsUseCase
 import br.com.vapstor.roadlog.presentation.PresentationConstants
@@ -39,7 +42,7 @@ class HomeViewModel
         private val isLoading = MutableStateFlow(true)
         private val errorMessage = MutableStateFlow<String?>(null)
         private val selectedRoadtripId = MutableStateFlow<String?>(null)
-        private val isServerConnected = MutableStateFlow(true)
+        private val isServerConnected = MutableStateFlow(false)
 
         // Filtra os dados emitidos pelo Room mantendo reatividade local.
         private val roadtripsFlow =
@@ -47,7 +50,6 @@ class HomeViewModel
                 .catch { throwable ->
                     isLoading.value = false
                     errorMessage.value = PresentationConstants.errorMessage(throwable)
-                    isServerConnected.value = false
                     emit(emptyList())
                 }.map { roadtrips ->
                     roadtrips.map { roadtrip ->
@@ -77,6 +79,12 @@ class HomeViewModel
                 connectivityFlow,
             ) { roadtrips, loading, selectedId, error, connectionStatus ->
                 val currentSelectedId = selectedId ?: roadtrips.firstOrNull()?.id
+                val hasPending =
+                    roadtrips.any { roadtrip ->
+                        roadtrip.cities.any { city ->
+                            city.events.any { it.isPendingSync }
+                        }
+                    }
 
                 HomeUiState(
                     isLoading = loading && roadtrips.isEmpty(),
@@ -85,6 +93,7 @@ class HomeViewModel
                     selectedRoadtripId = currentSelectedId,
                     errorMessage = error,
                     connectionStatus = connectionStatus,
+                    hasPendingSync = hasPending,
                 )
             }.stateIn(
                 scope = viewModelScope,
@@ -124,8 +133,16 @@ class HomeViewModel
                                 isServerConnected.value = true
                             },
                             onFailure = { throwable ->
-                                isServerConnected.value = false
                                 errorMessage.value = PresentationConstants.errorMessage(throwable)
+                                val syncException =
+                                    throwable as? RoadtripSyncException ?: RoadtripSyncErrorMapper.map(throwable)
+                                if (syncException.type != RoadtripSyncErrorType.UNKNOWN) {
+                                    isServerConnected.value = false
+                                } else {
+                                    if (networkMonitor.isOnline.value) {
+                                        isServerConnected.value = true
+                                    }
+                                }
                             },
                         )
                     }

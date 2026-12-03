@@ -28,7 +28,7 @@ import br.com.vapstor.roadlog.presentation.PresentationConstants
 import br.com.vapstor.roadlog.presentation.components.CityAccordionCard
 import br.com.vapstor.roadlog.presentation.components.ConnectionStatusBar
 import br.com.vapstor.roadlog.presentation.components.RoadtripFeedbackBanner
-import br.com.vapstor.roadlog.util.RoadtripConstants
+import br.com.vapstor.roadlog.util.Constants
 
 @Composable
 fun RoadtripDetailScreen(
@@ -43,7 +43,10 @@ fun RoadtripDetailScreen(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         bottomBar = {
-            ConnectionStatusBar(connectionStatus = uiState.connectionStatus)
+            ConnectionStatusBar(
+                connectionStatus = uiState.connectionStatus,
+                hasPendingSync = uiState.hasPendingSync,
+            )
         },
     ) { innerPadding ->
         PullToRefreshBox(
@@ -87,6 +90,8 @@ fun RoadtripDetailScreen(
                     errorMessage = uiState.errorMessage,
                     onDismissError = viewModel::dismissError,
                     onRetry = { viewModel.refresh() },
+                    onToggleEventCompleted = viewModel::onToggleEventCompleted,
+                    onToggleEventSkipped = viewModel::onToggleEventSkipped,
                 )
             }
         }
@@ -99,6 +104,8 @@ private fun RoadtripDetailContent(
     errorMessage: String?,
     onDismissError: () -> Unit,
     onRetry: () -> Unit,
+    onToggleEventCompleted: (String) -> Unit,
+    onToggleEventSkipped: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // A ordenação e a cidade atual só são recalculadas quando a lista de cidades muda.
@@ -108,8 +115,8 @@ private fun RoadtripDetailContent(
             sortedCities.map { city ->
                 CityProgress(
                     city = city,
-                    completedCount = city.events.count { it.status == RoadtripConstants.STATUS_COMPLETED },
-                    skippedCount = city.events.count { it.status == RoadtripConstants.STATUS_SKIPPED },
+                    completedCount = city.events.count { it.status == Constants.STATUS_COMPLETED },
+                    skippedCount = city.events.count { it.status == Constants.STATUS_SKIPPED },
                 )
             }
         }
@@ -119,8 +126,8 @@ private fun RoadtripDetailContent(
             sortedCities
                 .firstOrNull { city ->
                     city.events.any {
-                        it.status != RoadtripConstants.STATUS_COMPLETED &&
-                            it.status != RoadtripConstants.STATUS_SKIPPED
+                        it.status != Constants.STATUS_COMPLETED &&
+                            it.status != Constants.STATUS_SKIPPED
                     }
                 }?.id ?: sortedCities.lastOrNull()?.id
         }
@@ -183,7 +190,13 @@ private fun RoadtripDetailContent(
                             expandedCityIds + city.id
                         }
                 },
-                content = { CityEventsSection(events = city.events) },
+                content = {
+                    CityEventsSection(
+                        events = city.events,
+                        onToggleEventCompleted = onToggleEventCompleted,
+                        onToggleEventSkipped = onToggleEventSkipped,
+                    )
+                },
             )
         }
     }

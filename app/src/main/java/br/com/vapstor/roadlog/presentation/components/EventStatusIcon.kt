@@ -10,7 +10,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import br.com.vapstor.roadlog.util.RoadtripConstants
+import br.com.vapstor.roadlog.presentation.PresentationConstants
+import br.com.vapstor.roadlog.util.Constants
 
 @Composable
 fun EventStatusIcon(
@@ -19,28 +20,45 @@ fun EventStatusIcon(
 ) {
     val (statusIcon, statusColor, statusDescription) =
         when (status) {
-            RoadtripConstants.STATUS_COMPLETED ->
-                Triple(Icons.Rounded.CheckCircle, Color(0xFF2E7D32), "Concluído")
-            RoadtripConstants.STATUS_IN_PROGRESS ->
-                Triple(Icons.Rounded.PlayCircle, Color(0xFF1565C0), "Em andamento")
-            RoadtripConstants.STATUS_PENDING ->
+            Constants.STATUS_COMPLETED -> {
+                Triple(
+                    Icons.Rounded.CheckCircle,
+                    Color(0xFF2E7D32),
+                    PresentationConstants.STATUS_DESC_COMPLETED,
+                )
+            }
+
+            Constants.STATUS_IN_PROGRESS -> {
+                Triple(
+                    Icons.Rounded.PlayCircle,
+                    Color(0xFF1565C0),
+                    PresentationConstants.STATUS_DESC_IN_PROGRESS,
+                )
+            }
+
+            Constants.STATUS_PENDING -> {
                 Triple(
                     Icons.Rounded.RadioButtonUnchecked,
                     MaterialTheme.colorScheme.onSurfaceVariant,
-                    "Pendente",
+                    PresentationConstants.STATUS_DESC_PENDING,
                 )
-            RoadtripConstants.STATUS_SKIPPED ->
+            }
+
+            Constants.STATUS_SKIPPED -> {
                 Triple(
                     Icons.Rounded.Cancel,
                     MaterialTheme.colorScheme.outline,
-                    "Ignorado",
+                    PresentationConstants.STATUS_DESC_SKIPPED,
                 )
-            else ->
+            }
+
+            else -> {
                 Triple(
                     Icons.Rounded.RadioButtonUnchecked,
                     MaterialTheme.colorScheme.onSurfaceVariant,
                     status,
                 )
+            }
         }
 
     Icon(

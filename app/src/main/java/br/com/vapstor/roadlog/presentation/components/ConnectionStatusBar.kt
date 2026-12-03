@@ -30,6 +30,7 @@ enum class ConnectionStatus {
 @Composable
 fun ConnectionStatusBar(
     connectionStatus: ConnectionStatus,
+    hasPendingSync: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val backgroundColor =
@@ -62,6 +63,13 @@ fun ConnectionStatusBar(
             ConnectionStatus.OFFLINE -> PresentationConstants.STATUS_OFFLINE
         }
 
+    val fullStatusText =
+        if (connectionStatus == ConnectionStatus.OFFLINE && hasPendingSync) {
+            "$statusText • ${PresentationConstants.PENDING_SYNC_LABEL}"
+        } else {
+            statusText
+        }
+
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = backgroundColor,
@@ -84,7 +92,7 @@ fun ConnectionStatusBar(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = statusText,
+                text = fullStatusText,
                 style = MaterialTheme.typography.bodySmall,
             )
         }

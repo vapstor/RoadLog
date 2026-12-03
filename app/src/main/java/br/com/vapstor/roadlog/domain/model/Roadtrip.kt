@@ -21,4 +21,5 @@ data class Event(
     val title: String,
     val status: String,
     val updatedAt: String,
+    val isPendingSync: Boolean = false,
 )

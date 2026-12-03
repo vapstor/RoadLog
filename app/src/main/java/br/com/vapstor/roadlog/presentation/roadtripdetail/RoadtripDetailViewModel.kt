@@ -3,9 +3,14 @@ package br.com.vapstor.roadlog.presentation.roadtripdetail
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import br.com.vapstor.roadlog.data.mapper.RoadtripSyncErrorMapper
 import br.com.vapstor.roadlog.data.sync.NetworkMonitor
+import br.com.vapstor.roadlog.domain.model.RoadtripSyncErrorType
+import br.com.vapstor.roadlog.domain.model.RoadtripSyncException
 import br.com.vapstor.roadlog.domain.usecase.GetRoadtripsUseCase
 import br.com.vapstor.roadlog.domain.usecase.RefreshRoadtripsUseCase
+import br.com.vapstor.roadlog.domain.usecase.ToggleEventCompletedUseCase
+import br.com.vapstor.roadlog.domain.usecase.ToggleEventSkippedUseCase
 import br.com.vapstor.roadlog.presentation.PresentationConstants
 import br.com.vapstor.roadlog.presentation.components.ConnectionStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -35,6 +40,8 @@ class RoadtripDetailViewModel
         savedStateHandle: SavedStateHandle,
         private val getRoadtripsUseCase: GetRoadtripsUseCase,
         private val refreshRoadtripsUseCase: RefreshRoadtripsUseCase,
+        private val toggleEventCompletedUseCase: ToggleEventCompletedUseCase,
+        private val toggleEventSkippedUseCase: ToggleEventSkippedUseCase,
         private val networkMonitor: NetworkMonitor,
     ) : ViewModel() {
         private val roadtripId: String = checkNotNull(savedStateHandle[ROADTRIP_DETAIL_SCREEN_ARG_ROADTRIP_ID])
@@ -56,7 +63,7 @@ class RoadtripDetailViewModel
                     _uiState.update { it.copy(connectionStatus = status) }
                 }
             }
-            refresh(minDurationMs = 0L)
+            refresh(minDurationMs = 0L, showIndicator = false)
         }
 
         private fun observeRoadtrip() {
@@ -64,17 +71,34 @@ class RoadtripDetailViewModel
                 getRoadtripsUseCase()
                     .map { list -> list.find { it.id == roadtripId } }
                     .catch { throwable ->
-                        isServerConnected.value = false
+                        // Erros locais do Room não afetam o status de conectividade de rede/servidor.
                         _uiState.update { it.copy(errorMessage = PresentationConstants.errorMessage(throwable)) }
                     }.collect { selected ->
-                        _uiState.update { it.copy(roadtrip = selected) }
+                        val hasPending =
+                            selected?.cities?.any { city ->
+                                city.events.any { it.isPendingSync }
+                            } == true
+                        _uiState.update {
+                            it.copy(
+                                roadtrip = selected,
+                                hasPendingSync = hasPending,
+                            )
+                        }
                     }
             }
         }
 
-        fun refresh(minDurationMs: Long = PresentationConstants.MIN_REFRESH_DURATION_MS) {
+        fun refresh(
+            minDurationMs: Long = PresentationConstants.MIN_REFRESH_DURATION_MS,
+            showIndicator: Boolean = true,
+        ) {
             viewModelScope.launch {
-                _uiState.update { it.copy(isRefreshing = true, errorMessage = null) }
+                _uiState.update {
+                    it.copy(
+                        isRefreshing = showIndicator || it.isRefreshing,
+                        errorMessage = null,
+                    )
+                }
                 var result: Result<Unit>
                 val elapsed =
                     measureTimeMillis {
@@ -90,8 +114,14 @@ class RoadtripDetailViewModel
                             onSuccess = {
                                 isServerConnected.value = true
                             },
-                            onFailure = {
-                                isServerConnected.value = false
+                            onFailure = { throwable ->
+                                // Apenas falhas de rede/servidor (CONNECTION, TIMEOUT, SERVER) marcam o servidor como desconectado.
+                                // Falhas locais (Room/banco) mantêm o status de conexão inalterado.
+                                val syncException =
+                                    throwable as? RoadtripSyncException ?: RoadtripSyncErrorMapper.map(throwable)
+                                if (syncException.type != RoadtripSyncErrorType.UNKNOWN) {
+                                    isServerConnected.value = false
+                                }
                             },
                         )
                     }
@@ -101,7 +131,7 @@ class RoadtripDetailViewModel
                 }
                 _uiState.update { current ->
                     current.copy(
-                        isRefreshing = false,
+                        isRefreshing = !showIndicator && current.isRefreshing,
                         errorMessage = result.exceptionOrNull()?.let(PresentationConstants::errorMessage),
                     )
                 }
@@ -111,6 +141,27 @@ class RoadtripDetailViewModel
         fun dismissError() {
             _uiState.update { it.copy(errorMessage = null) }
         }
+
+        fun onToggleEventCompleted(eventId: String) {
+            viewModelScope.launch {
+                try {
+                    toggleEventCompletedUseCase(eventId)
+                } catch (e: Exception) {
+                    _uiState.update { it.copy(errorMessage = PresentationConstants.errorMessage(e)) }
+                }
+            }
+        }
+
+        fun onToggleEventSkipped(eventId: String) {
+            viewModelScope.launch {
+                try {
+                    toggleEventSkippedUseCase(eventId)
+                } catch (e: Exception) {
+                    _uiState.update { it.copy(errorMessage = PresentationConstants.errorMessage(e)) }
+                }
+            }
+        }
     }
 
-const val ROADTRIP_DETAIL_SCREEN_ARG_ROADTRIP_ID = "roadtripId"
+const val ROADTRIP_DETAIL_SCREEN_ARG_ROADTRIP_ID =
+    br.com.vapstor.roadlog.util.Constants.ROADTRIP_DETAIL_ARG
