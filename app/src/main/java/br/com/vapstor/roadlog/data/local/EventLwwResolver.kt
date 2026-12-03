@@ -3,6 +3,11 @@ package br.com.vapstor.roadlog.data.local
 import br.com.vapstor.roadlog.data.local.model.EventEntity
 import java.time.Instant
 
+/**
+ *  Resolver de conflitos LWW (Last Write Wins) para eventos.
+ *  - Se o evento local estiver pendente de sincronização, ele prevalece.
+ *  - Caso contrário, o evento com `updatedAt` mais recente prevalece.
+ */
 object EventLwwResolver {
     fun shouldClearPendingSync(
         currentEvent: EventEntity?,

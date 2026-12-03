@@ -126,6 +126,43 @@ class RoadtripDetailViewModelTest {
         }
 
     @Test
+    fun reconnectAutomaticallyChecksServerWithoutShowingRefreshIndicator() =
+        runTest {
+            val online = MutableStateFlow(true)
+            val getUseCase = mockk<GetRoadtripsUseCase>()
+            val refreshUseCase = mockk<RefreshRoadtripsUseCase>()
+            val networkMonitor = mockk<NetworkMonitor>()
+            every { getUseCase.invoke() } returns MutableStateFlow(listOf(roadtrip(STATUS_PENDING, false)))
+            coEvery { refreshUseCase.invoke() } returns Result.success(Unit)
+            every { networkMonitor.isOnline } returns online
+            val savedState =
+                SavedStateHandle(
+                    mapOf(ROADTRIP_DETAIL_SCREEN_ARG_ROADTRIP_ID to "roadtrip-1"),
+                )
+            val viewModel =
+                RoadtripDetailViewModel(
+                    savedState,
+                    getUseCase,
+                    refreshUseCase,
+                    mockk(relaxed = true),
+                    mockk(relaxed = true),
+                    networkMonitor,
+                )
+            dispatcher.scheduler.runCurrent()
+
+            online.value = false
+            dispatcher.scheduler.runCurrent()
+            assertEquals(ConnectionStatus.OFFLINE, viewModel.uiState.value.connectionStatus)
+
+            online.value = true
+            dispatcher.scheduler.runCurrent()
+
+            assertEquals(ConnectionStatus.CONNECTED, viewModel.uiState.value.connectionStatus)
+            assertEquals(false, viewModel.uiState.value.isRefreshing)
+            coVerify(exactly = 2) { refreshUseCase.invoke() }
+        }
+
+    @Test
     fun localRoomFailureDoesNotCorruptConnectivityStatus() =
         runTest {
             val roadtrips = MutableStateFlow<List<Roadtrip>>(emptyList())

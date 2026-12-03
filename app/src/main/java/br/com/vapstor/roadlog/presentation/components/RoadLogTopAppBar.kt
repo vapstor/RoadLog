@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -21,11 +22,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import br.com.vapstor.roadlog.R
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RoadLogTopAppBar(
     isDarkTheme: Boolean,
     onToggleTheme: () -> Unit,
+    canNavigateBack: Boolean = false,
+    onBackClick: () -> Unit = {},
 ) {
     CenterAlignedTopAppBar(
         title = {
@@ -37,6 +39,23 @@ fun RoadLogTopAppBar(
                         .width(164.dp)
                         .height(48.dp),
             )
+        },
+        navigationIcon = {
+            if (canNavigateBack) {
+                IconButton(
+                    onClick = onBackClick,
+                    modifier =
+                        Modifier.semantics {
+                            contentDescription = "Voltar"
+                        },
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                    )
+                }
+            }
         },
         actions = {
             IconButton(

@@ -29,9 +29,9 @@ enum class ConnectionStatus {
 
 @Composable
 fun ConnectionStatusBar(
+    modifier: Modifier = Modifier,
     connectionStatus: ConnectionStatus,
     hasPendingSync: Boolean = false,
-    modifier: Modifier = Modifier,
 ) {
     val backgroundColor =
         when (connectionStatus) {

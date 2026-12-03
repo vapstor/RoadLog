@@ -10,8 +10,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.core.content.edit
 import androidx.core.view.WindowCompat
-import br.com.vapstor.roadlog.presentation.RoadLogSplashScreen
 import br.com.vapstor.roadlog.presentation.navigation.NavGraph
 import br.com.vapstor.roadlog.presentation.theme.RoadLogTheme
 import br.com.vapstor.roadlog.util.Constants
@@ -53,9 +53,9 @@ class MainActivity : AppCompatActivity() {
                             val nextTheme = !isDarkTheme
                             darkThemeOverride = nextTheme
                             preferences
-                                .edit()
-                                .putBoolean(Constants.THEME_DARK_KEY, nextTheme)
-                                .apply()
+                                .edit {
+                                    putBoolean(Constants.THEME_DARK_KEY, nextTheme)
+                                }
                         },
                     )
                 }

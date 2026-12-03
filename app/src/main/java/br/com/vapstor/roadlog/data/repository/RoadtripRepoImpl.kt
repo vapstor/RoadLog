@@ -13,6 +13,13 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
+/**
+ * Implementação offline-first do repositório de roadtrips.
+ *
+ * - SSOT (Room): A UI observa exclusivamente o banco local via Flow reativo.
+ * - Escrita e Sync: Alterações locais marcam `isPendingSync = true` com timestamp UTC e agendam envio via WorkManager.
+ * - Consistência (LWW): Orquestra o merge entre dados locais e remotos priorizando pendências locais e o `updatedAt` mais recente.
+ */
 class RoadtripRepoImpl
     @Inject
     constructor(

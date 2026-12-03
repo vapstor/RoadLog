@@ -17,6 +17,8 @@ internal object PresentationConstants {
     const val ROADTRIP_NOT_FOUND_MESSAGE = "Roadtrip não encontrada."
     const val ROADTRIP_LOCAL_DATA_UNAVAILABLE_MESSAGE = "Os dados locais desta roadtrip não estão disponíveis."
     const val PENDING_SYNC_LABEL = "Pendente de sincronização."
+    const val OFFLINE_BANNER_MESSAGE =
+        "Sem conexão com a internet. Seus dados continuam disponíveis neste dispositivo."
 
     const val EMPTY_EVENTS_MESSAGE = "Sem eventos cadastrados."
     const val EMPTY_ROADTRIPS_MESSAGE = "Nenhuma roadtrip encontrada."

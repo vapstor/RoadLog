@@ -12,6 +12,9 @@ import java.util.concurrent.TimeoutException
 import kotlinx.coroutines.CancellationException
 import retrofit2.HttpException
 
+/**
+ *  Mapper para converter exceções de sincronização de roadtrips em [RoadtripSyncException] com tipos específicos.
+ */
 internal object RoadtripSyncErrorMapper {
     fun map(throwable: Throwable): RoadtripSyncException {
         if (throwable is CancellationException) {

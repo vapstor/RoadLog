@@ -4,12 +4,22 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import br.com.vapstor.roadlog.presentation.MainViewModel
+import br.com.vapstor.roadlog.presentation.components.ConnectionStatusBar
+import br.com.vapstor.roadlog.presentation.components.RoadLogTopAppBar
 import br.com.vapstor.roadlog.presentation.home.HomeRoute
 import br.com.vapstor.roadlog.presentation.roadtripdetail.RoadtripDetailRoute
 import kotlinx.serialization.Serializable
@@ -24,46 +34,65 @@ data class RoadtripDetailDestination(
 
 @Composable
 fun NavGraph(
+    modifier: Modifier = Modifier,
     isDarkTheme: Boolean = false,
     onToggleTheme: () -> Unit = {},
-    modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
+    mainViewModel: MainViewModel = hiltViewModel(),
 ) {
-    NavHost(
-        navController = navController,
-        startDestination = HomeDestination,
-        modifier = modifier,
-    ) {
-        composable<HomeDestination>(
-            exitTransition = { slideOutHorizontally(animationSpec = tween(220)) { -it } },
-            popEnterTransition = { slideInHorizontally(animationSpec = tween(220)) { -it } },
-        ) {
-            HomeRoute(
+    val mainUiState by mainViewModel.uiState.collectAsStateWithLifecycle()
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val canNavigateBack = navBackStackEntry != null && navController.previousBackStackEntry != null
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        topBar = {
+            RoadLogTopAppBar(
                 isDarkTheme = isDarkTheme,
                 onToggleTheme = onToggleTheme,
-                onRoadtripClick = { roadtripId ->
-                    navController.navigate(RoadtripDetailDestination(roadtripId = roadtripId))
-                },
+                canNavigateBack = canNavigateBack,
+                onBackClick = { navController.popBackStack() },
             )
-        }
-
-        composable<RoadtripDetailDestination>(
-            enterTransition = { slideInHorizontally(animationSpec = tween(220)) { fullWidth -> fullWidth } },
-            exitTransition = { slideOutHorizontally(animationSpec = tween(220)) { fullWidth -> fullWidth } },
-            popEnterTransition = { slideInHorizontally(animationSpec = tween(220)) { -it } },
-            popExitTransition = { slideOutHorizontally(animationSpec = tween(220)) { it } },
+        },
+        bottomBar = {
+            ConnectionStatusBar(
+                connectionStatus = mainUiState.connectionStatus,
+                hasPendingSync = mainUiState.hasPendingSync,
+            )
+        },
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = HomeDestination,
+            modifier = Modifier.padding(innerPadding),
         ) {
-            BackHandler {
-                navController.popBackStack()
+            composable<HomeDestination>(
+                exitTransition = { slideOutHorizontally(animationSpec = tween(200)) { -it } },
+                popEnterTransition = { slideInHorizontally(animationSpec = tween(200)) { -it } },
+            ) {
+                HomeRoute(
+                    onRoadtripClick = { roadtripId ->
+                        navController.navigate(RoadtripDetailDestination(roadtripId = roadtripId))
+                    },
+                )
             }
 
-            RoadtripDetailRoute(
-                isDarkTheme = isDarkTheme,
-                onToggleTheme = onToggleTheme,
-                onBackClick = {
+            composable<RoadtripDetailDestination>(
+                enterTransition = { slideInHorizontally(animationSpec = tween(200)) { fullWidth -> fullWidth } },
+                exitTransition = { slideOutHorizontally(animationSpec = tween(200)) { fullWidth -> fullWidth } },
+                popEnterTransition = { slideInHorizontally(animationSpec = tween(200)) { -it } },
+                popExitTransition = { slideOutHorizontally(animationSpec = tween(200)) { it } },
+            ) {
+                BackHandler {
                     navController.popBackStack()
-                },
-            )
+                }
+
+                RoadtripDetailRoute(
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                )
+            }
         }
     }
 }

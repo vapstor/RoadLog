@@ -10,11 +10,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,96 +24,84 @@ import br.com.vapstor.roadlog.domain.model.City
 import br.com.vapstor.roadlog.domain.model.Roadtrip
 import br.com.vapstor.roadlog.presentation.PresentationConstants
 import br.com.vapstor.roadlog.presentation.components.CityAccordionCard
-import br.com.vapstor.roadlog.presentation.components.ConnectionStatusBar
-import br.com.vapstor.roadlog.presentation.components.RoadLogTopAppBar
+import br.com.vapstor.roadlog.presentation.components.ConnectionStatus
 import br.com.vapstor.roadlog.presentation.components.RoadtripFeedbackBanner
 import br.com.vapstor.roadlog.util.Constants
 
 @Composable
 fun RoadtripDetailScreen(
     viewModel: RoadtripDetailViewModel,
-    isDarkTheme: Boolean = false,
-    onToggleTheme: () -> Unit = {},
     modifier: Modifier = Modifier,
-    @Suppress("UNUSED_PARAMETER") onBackClick: () -> Unit = {},
 ) {
     // A tela acompanha o estado apenas enquanto está ativa no ciclo de vida Android.
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val roadtrip = uiState.roadtrip
+    val feedbackMessage =
+        when (uiState.connectionStatus) {
+            ConnectionStatus.OFFLINE -> PresentationConstants.OFFLINE_BANNER_MESSAGE
+            else -> uiState.errorMessage
+        }
+    val onDismissFeedback =
+        if (uiState.connectionStatus != ConnectionStatus.OFFLINE && uiState.errorMessage != null) {
+            viewModel::dismissError
+        } else {
+            null
+        }
 
-    Scaffold(
+    PullToRefreshBox(
+        isRefreshing = uiState.isRefreshing,
+        onRefresh = { viewModel.refresh() },
         modifier = modifier.fillMaxSize(),
-        bottomBar = {
-            ConnectionStatusBar(
-                connectionStatus = uiState.connectionStatus,
-                hasPendingSync = uiState.hasPendingSync,
-            )
-        },
-        topBar = {
-            RoadLogTopAppBar(
-                isDarkTheme = isDarkTheme,
-                onToggleTheme = onToggleTheme,
-            )
-        },
-    ) { innerPadding ->
-        PullToRefreshBox(
-            isRefreshing = uiState.isRefreshing,
-            onRefresh = { viewModel.refresh() },
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-        ) {
-            if (roadtrip == null) {
-                Column(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    uiState.errorMessage?.let { message ->
-                        RoadtripFeedbackBanner(
-                            message = message,
-                            onDismiss = viewModel::dismissError,
-                            onRetry = { viewModel.refresh() },
-                        )
-                    }
-                    Text(
-                        text =
-                            if (uiState.errorMessage == null) {
-                                PresentationConstants.ROADTRIP_NOT_FOUND_MESSAGE
-                            } else {
-                                PresentationConstants.ROADTRIP_LOCAL_DATA_UNAVAILABLE_MESSAGE
-                            },
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    ) {
+        if (roadtrip == null) {
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                feedbackMessage?.let { message ->
+                    RoadtripFeedbackBanner(
+                        message = message,
+                        onDismiss = onDismissFeedback,
+                        onRetry = { viewModel.refresh() },
                     )
                 }
-            } else {
-                RoadtripDetailContent(
-                    roadtrip = roadtrip,
-                    errorMessage = uiState.errorMessage,
-                    onDismissError = viewModel::dismissError,
-                    onRetry = { viewModel.refresh() },
-                    onToggleEventCompleted = viewModel::onToggleEventCompleted,
-                    onToggleEventSkipped = viewModel::onToggleEventSkipped,
+                Text(
+                    text =
+                        if (uiState.errorMessage == null) {
+                            PresentationConstants.ROADTRIP_NOT_FOUND_MESSAGE
+                        } else {
+                            PresentationConstants.ROADTRIP_LOCAL_DATA_UNAVAILABLE_MESSAGE
+                        },
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+        } else {
+            RoadtripDetailContent(
+                roadtrip = roadtrip,
+                feedbackMessage = feedbackMessage,
+                onDismissFeedback = onDismissFeedback,
+                onRetry = { viewModel.refresh() },
+                onToggleEventCompleted = viewModel::onToggleEventCompleted,
+                onToggleEventSkipped = viewModel::onToggleEventSkipped,
+            )
         }
     }
 }
 
 @Composable
 private fun RoadtripDetailContent(
+    modifier: Modifier = Modifier,
     roadtrip: Roadtrip,
-    errorMessage: String?,
-    onDismissError: () -> Unit,
+    feedbackMessage: String?,
+    onDismissFeedback: (() -> Unit)?,
     onRetry: () -> Unit,
     onToggleEventCompleted: (String) -> Unit,
     onToggleEventSkipped: (String) -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     // A ordenação e a cidade atual só são recalculadas quando a lista de cidades muda.
     val sortedCities = remember(roadtrip.cities) { roadtrip.cities.sortedBy { it.order } }
@@ -141,13 +127,10 @@ private fun RoadtripDetailContent(
                 }?.id ?: sortedCities.lastOrNull()?.id
         }
 
-    var expandedCityIds by remember { mutableStateOf<Set<String>>(emptySet()) }
-
-    // Ao mudar a cidade atual, o accordion a abre; toques do usuário valem até essa mudança.
-    LaunchedEffect(currentCityId) {
-        if (currentCityId != null) {
-            expandedCityIds = setOf(currentCityId)
-        }
+    // O estado inicial de expansão é determinado no primeiro frame de composição,
+    // eliminando recomposições extras e piscadas no primeiro frame de entrada da tela.
+    var expandedCityIds by remember(currentCityId) {
+        mutableStateOf(if (currentCityId != null) setOf(currentCityId) else emptySet())
     }
 
     // A sequência da barra segue a ordem das cidades e dos eventos em cada cidade.
@@ -161,17 +144,17 @@ private fun RoadtripDetailContent(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        errorMessage?.let { message ->
-            item(key = "feedback") {
+        feedbackMessage?.let { message ->
+            item(key = "feedback", contentType = "feedback") {
                 RoadtripFeedbackBanner(
                     message = message,
-                    onDismiss = onDismissError,
+                    onDismiss = onDismissFeedback,
                     onRetry = onRetry,
                 )
             }
         }
 
-        item {
+        item(key = "header", contentType = "header") {
             RoadtripDetailHeader(
                 title = roadtrip.title,
                 eventStatuses = eventStatuses,
@@ -181,6 +164,7 @@ private fun RoadtripDetailContent(
         items(
             items = cityProgress,
             key = { it.city.id },
+            contentType = { "city_card" },
         ) { progress ->
             val city = progress.city
             val isExpanded = expandedCityIds.contains(city.id)
