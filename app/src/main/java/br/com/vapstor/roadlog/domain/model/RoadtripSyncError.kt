@@ -7,6 +7,10 @@ enum class RoadtripSyncErrorType {
     UNKNOWN,
 }
 
+/**
+ *  Exceção customizada para representar erros de sincronização de roadtrips.
+ *  O tipo de erro é representado pelo enum [RoadtripSyncErrorType].
+ */
 class RoadtripSyncException(
     val type: RoadtripSyncErrorType,
 ) : Exception()

@@ -12,6 +12,7 @@ import br.com.vapstor.roadlog.presentation.home.HomeViewModel
 import br.com.vapstor.roadlog.util.Constants.STATUS_COMPLETED
 import br.com.vapstor.roadlog.util.Constants.STATUS_PENDING
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -85,6 +86,33 @@ class HomeViewModelTest {
                 }
                 assertEquals(ConnectionStatus.OFFLINE, offlineSynced.connectionStatus)
                 assertFalse(offlineSynced.hasPendingSync)
+            }
+        }
+
+    @Test
+    fun reconnectAutomaticallyChecksServerAndRestoresConnectedStatus() =
+        runTest {
+            val online = MutableStateFlow(false)
+            val getUseCase = mockk<GetRoadtripsUseCase>()
+            val refreshUseCase = mockk<RefreshRoadtripsUseCase>()
+            val networkMonitor = mockk<NetworkMonitor>()
+            every { getUseCase.invoke() } returns MutableStateFlow(listOf(roadtrip(isPending = false)))
+            coEvery { refreshUseCase.invoke() } returns Result.success(Unit)
+            every { networkMonitor.isOnline } returns online
+
+            val viewModel = HomeViewModel(getUseCase, refreshUseCase, networkMonitor)
+
+            viewModel.uiState.test {
+                awaitItem()
+                dispatcher.scheduler.runCurrent()
+                assertEquals(ConnectionStatus.OFFLINE, viewModel.uiState.value.connectionStatus)
+
+                online.value = true
+                dispatcher.scheduler.runCurrent()
+
+                assertEquals(ConnectionStatus.CONNECTED, viewModel.uiState.value.connectionStatus)
+                coVerify(exactly = 2) { refreshUseCase.invoke() }
+                cancelAndIgnoreRemainingEvents()
             }
         }
 

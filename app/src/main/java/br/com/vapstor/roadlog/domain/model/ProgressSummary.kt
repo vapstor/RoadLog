@@ -1,5 +1,10 @@
 package br.com.vapstor.roadlog.domain.model
 
+import br.com.vapstor.roadlog.util.Constants
+
+/**
+ *  Resumo do progresso de uma viagem, calculado a partir dos eventos observados.
+ */
 data class ProgressSummary(
     val totalCount: Int,
     val completedCount: Int,
@@ -16,13 +21,13 @@ data class ProgressSummary(
 object ProgressRules {
     fun summarize(events: List<Event>): ProgressSummary {
         val completedCount =
-            events.count { it.status == br.com.vapstor.roadlog.util.Constants.STATUS_COMPLETED }
+            events.count { it.status == Constants.STATUS_COMPLETED }
         val skippedCount =
-            events.count { it.status == br.com.vapstor.roadlog.util.Constants.STATUS_SKIPPED }
+            events.count { it.status == Constants.STATUS_SKIPPED }
         val pendingCount =
             events.count {
-                it.status != br.com.vapstor.roadlog.util.Constants.STATUS_COMPLETED &&
-                    it.status != br.com.vapstor.roadlog.util.Constants.STATUS_SKIPPED
+                it.status != Constants.STATUS_COMPLETED &&
+                    it.status != Constants.STATUS_SKIPPED
             }
         return ProgressSummary(
             totalCount = events.size,

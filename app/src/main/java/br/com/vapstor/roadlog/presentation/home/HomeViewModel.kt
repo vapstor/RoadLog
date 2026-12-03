@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -110,12 +111,29 @@ class HomeViewModel
         }
 
         init {
-            refresh(minDurationMs = 0L)
+            observeNetworkRecovery()
+            refresh(minDurationMs = 0L, showIndicator = false)
         }
 
-        fun refresh(minDurationMs: Long = PresentationConstants.MIN_REFRESH_DURATION_MS) {
+        private fun observeNetworkRecovery() {
             viewModelScope.launch {
-                isLoading.value = true
+                networkMonitor.isOnline.drop(1).collect { online ->
+                    if (online) {
+                        errorMessage.value = null
+                        refresh(minDurationMs = 0L, showIndicator = false)
+                    }
+                }
+            }
+        }
+
+        fun refresh(
+            minDurationMs: Long = PresentationConstants.MIN_REFRESH_DURATION_MS,
+            showIndicator: Boolean = true,
+        ) {
+            viewModelScope.launch {
+                if (showIndicator) {
+                    isLoading.value = true
+                }
                 errorMessage.value = null
                 var refreshResult: Result<Unit>
                 val elapsed =

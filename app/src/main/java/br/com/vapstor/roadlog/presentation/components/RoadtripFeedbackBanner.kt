@@ -28,8 +28,8 @@ import br.com.vapstor.roadlog.presentation.PresentationConstants
 fun RoadtripFeedbackBanner(
     modifier: Modifier = Modifier,
     message: String = "Ocorreu um erro",
-    onDismiss: () -> Unit = {},
-    onRetry: () -> Unit = {},
+    onDismiss: (() -> Unit)? = {},
+    onRetry: (() -> Unit)? = {},
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -54,7 +54,7 @@ fun RoadtripFeedbackBanner(
                 Column(
                     modifier =
                         Modifier
-                            .weight(0.85f)
+                            .weight(if (onDismiss == null) 1f else 0.85f)
                             .padding(4.dp),
                 ) {
                     Text(
@@ -63,30 +63,34 @@ fun RoadtripFeedbackBanner(
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
-                Column(
-                    modifier = Modifier.weight(0.15f),
-                    horizontalAlignment = Alignment.End,
-                ) {
-                    IconButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.offset(y = (-8).dp, x = (8).dp),
+                onDismiss?.let { dismiss ->
+                    Column(
+                        modifier = Modifier.weight(0.15f),
+                        horizontalAlignment = Alignment.End,
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Close,
-                            contentDescription = PresentationConstants.DISMISS_MESSAGE_DESCRIPTION,
-                            tint = MaterialTheme.colorScheme.onErrorContainer,
-                        )
+                        IconButton(
+                            onClick = dismiss,
+                            modifier = Modifier.offset(y = (-8).dp, x = (8).dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Close,
+                                contentDescription = PresentationConstants.DISMISS_MESSAGE_DESCRIPTION,
+                                tint = MaterialTheme.colorScheme.onErrorContainer,
+                            )
+                        }
                     }
                 }
             }
-            TextButton(
-                onClick = onRetry,
-                modifier =
-                    Modifier
-                        .align(Alignment.End)
-                        .offset(y = (-4).dp),
-            ) {
-                Text(PresentationConstants.RETRY_BUTTON_TEXT)
+            onRetry?.let { retry ->
+                TextButton(
+                    onClick = retry,
+                    modifier =
+                        Modifier
+                            .align(Alignment.End)
+                            .offset(y = (-4).dp),
+                ) {
+                    Text(PresentationConstants.RETRY_BUTTON_TEXT)
+                }
             }
         }
     }
