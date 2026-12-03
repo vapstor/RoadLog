@@ -31,7 +31,7 @@ android {
             buildConfigField(
                 "String",
                 "ROADTRIP_BASE_URL",
-                "\"https://lobby-joseph-html-circles.trycloudflare.com/api/\"",
+                "\"https://hat-naval-moses-kodak.trycloudflare.com/api/\"",
             )
         }
         release {

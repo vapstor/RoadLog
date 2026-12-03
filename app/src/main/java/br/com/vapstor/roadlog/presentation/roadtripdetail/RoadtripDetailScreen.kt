@@ -26,6 +26,7 @@ import br.com.vapstor.roadlog.domain.model.City
 import br.com.vapstor.roadlog.domain.model.Roadtrip
 import br.com.vapstor.roadlog.presentation.PresentationConstants
 import br.com.vapstor.roadlog.presentation.components.CityAccordionCard
+import br.com.vapstor.roadlog.presentation.components.ConnectionStatusBar
 import br.com.vapstor.roadlog.presentation.components.RoadtripFeedbackBanner
 import br.com.vapstor.roadlog.util.RoadtripConstants
 
@@ -41,6 +42,9 @@ fun RoadtripDetailScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        bottomBar = {
+            ConnectionStatusBar(connectionStatus = uiState.connectionStatus)
+        },
     ) { innerPadding ->
         PullToRefreshBox(
             isRefreshing = uiState.isRefreshing,
