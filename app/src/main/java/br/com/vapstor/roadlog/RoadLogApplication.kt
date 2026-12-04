@@ -7,9 +7,7 @@ import br.com.vapstor.roadlog.data.sync.NetworkMonitor
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
-/**
- *  Classe de aplicação para o RoadLog, configurando o Hilt e o WorkManager.
- */
+/** Inicializa Hilt e o WorkManager da aplicação. */
 @HiltAndroidApp
 class RoadLogApplication :
     Application(),

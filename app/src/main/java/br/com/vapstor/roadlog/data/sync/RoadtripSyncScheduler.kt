@@ -14,7 +14,7 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 /**
- *  Classe responsável por agendar a sincronização das roadtrips em background.
+ * Agendador de sincronização background utilizando o [WorkManager].
  */
 class RoadtripSyncScheduler
     @Inject
@@ -49,8 +49,5 @@ class RoadtripSyncScheduler
                 ExistingWorkPolicy.KEEP,
                 request,
             )
-        }
-
-        companion object {
         }
     }

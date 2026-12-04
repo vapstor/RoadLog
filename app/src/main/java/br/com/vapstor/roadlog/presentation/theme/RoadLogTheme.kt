@@ -56,6 +56,10 @@ private val RoadLogDarkColors =
         outline = Color(0xFF8496AD),
     )
 
+/**
+ * Tema do aplicativo RoadLog.
+ * Aplica os esquemas de cores claro/escuro e a fonte Montserrat via MaterialTheme.
+ */
 @Composable
 fun RoadLogTheme(
     darkTheme: Boolean,

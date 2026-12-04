@@ -10,7 +10,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 
 /**
- *  Worker para sincronizar as roadtrips em background.
+ * Executa a sincronização em segundo plano e solicita retry em caso de falha.
  */
 @HiltWorker
 class SyncRoadtripsWorker

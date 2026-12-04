@@ -21,6 +21,9 @@ import androidx.compose.ui.unit.dp
 import br.com.vapstor.roadlog.domain.model.Roadtrip
 import br.com.vapstor.roadlog.presentation.PresentationConstants
 
+/**
+ * Cartão de resumo de uma roadtrip exibido na lista da tela inicial.
+ */
 @Composable
 internal fun RoadtripCard(
     roadtrip: Roadtrip,

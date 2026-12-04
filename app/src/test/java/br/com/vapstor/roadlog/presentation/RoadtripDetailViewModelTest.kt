@@ -5,6 +5,7 @@ import br.com.vapstor.roadlog.data.sync.NetworkMonitor
 import br.com.vapstor.roadlog.domain.model.City
 import br.com.vapstor.roadlog.domain.model.Event
 import br.com.vapstor.roadlog.domain.model.Roadtrip
+import br.com.vapstor.roadlog.domain.repository.RoadtripRepo
 import br.com.vapstor.roadlog.domain.usecase.GetRoadtripsUseCase
 import br.com.vapstor.roadlog.domain.usecase.RefreshRoadtripsUseCase
 import br.com.vapstor.roadlog.domain.usecase.ToggleEventCompletedUseCase
@@ -51,10 +52,12 @@ class RoadtripDetailViewModelTest {
             val refreshResult = CompletableDeferred<Result<Unit>>()
             val getUseCase = mockk<GetRoadtripsUseCase>()
             val refreshUseCase = mockk<RefreshRoadtripsUseCase>()
+            val roadtripRepo = mockk<RoadtripRepo>()
             val networkMonitor = mockk<NetworkMonitor>()
             every { getUseCase.invoke() } returns MutableStateFlow(emptyList())
             coEvery { refreshUseCase.invoke() } coAnswers { refreshResult.await() }
             every { networkMonitor.isOnline } returns MutableStateFlow(true)
+            every { roadtripRepo.isServerConnected } returns MutableStateFlow(true)
             val savedState =
                 SavedStateHandle(
                     mapOf(ROADTRIP_DETAIL_SCREEN_ARG_ROADTRIP_ID to "roadtrip-1"),
@@ -67,6 +70,7 @@ class RoadtripDetailViewModelTest {
                     refreshUseCase,
                     mockk(relaxed = true),
                     mockk(relaxed = true),
+                    roadtripRepo,
                     networkMonitor,
                 )
             dispatcher.scheduler.runCurrent()
@@ -86,6 +90,7 @@ class RoadtripDetailViewModelTest {
             val refreshUseCase = mockk<RefreshRoadtripsUseCase>()
             val completedUseCase = mockk<ToggleEventCompletedUseCase>()
             val skippedUseCase = mockk<ToggleEventSkippedUseCase>()
+            val roadtripRepo = mockk<RoadtripRepo>()
             val networkMonitor = mockk<NetworkMonitor>()
             every { getUseCase.invoke() } returns roadtrips
             coEvery { refreshUseCase.invoke() } returns Result.success(Unit)
@@ -94,6 +99,7 @@ class RoadtripDetailViewModelTest {
             }
             coEvery { skippedUseCase.invoke(any()) } returns Unit
             every { networkMonitor.isOnline } returns online
+            every { roadtripRepo.isServerConnected } returns MutableStateFlow(true)
             val savedState =
                 SavedStateHandle(
                     mapOf(ROADTRIP_DETAIL_SCREEN_ARG_ROADTRIP_ID to "roadtrip-1"),
@@ -106,6 +112,7 @@ class RoadtripDetailViewModelTest {
                     refreshUseCase,
                     completedUseCase,
                     skippedUseCase,
+                    roadtripRepo,
                     networkMonitor,
                 )
 
@@ -129,12 +136,15 @@ class RoadtripDetailViewModelTest {
     fun reconnectAutomaticallyChecksServerWithoutShowingRefreshIndicator() =
         runTest {
             val online = MutableStateFlow(true)
+            val serverConnected = MutableStateFlow(true)
             val getUseCase = mockk<GetRoadtripsUseCase>()
             val refreshUseCase = mockk<RefreshRoadtripsUseCase>()
+            val roadtripRepo = mockk<RoadtripRepo>()
             val networkMonitor = mockk<NetworkMonitor>()
             every { getUseCase.invoke() } returns MutableStateFlow(listOf(roadtrip(STATUS_PENDING, false)))
             coEvery { refreshUseCase.invoke() } returns Result.success(Unit)
             every { networkMonitor.isOnline } returns online
+            every { roadtripRepo.isServerConnected } returns serverConnected
             val savedState =
                 SavedStateHandle(
                     mapOf(ROADTRIP_DETAIL_SCREEN_ARG_ROADTRIP_ID to "roadtrip-1"),
@@ -146,6 +156,7 @@ class RoadtripDetailViewModelTest {
                     refreshUseCase,
                     mockk(relaxed = true),
                     mockk(relaxed = true),
+                    roadtripRepo,
                     networkMonitor,
                 )
             dispatcher.scheduler.runCurrent()
@@ -169,11 +180,13 @@ class RoadtripDetailViewModelTest {
             val online = MutableStateFlow(true)
             val getUseCase = mockk<GetRoadtripsUseCase>()
             val refreshUseCase = mockk<RefreshRoadtripsUseCase>()
+            val roadtripRepo = mockk<RoadtripRepo>()
             val networkMonitor = mockk<NetworkMonitor>()
             every { getUseCase.invoke() } returns roadtrips
             coEvery { refreshUseCase.invoke() } returns
                 Result.failure(IllegalStateException("Room write failed"))
             every { networkMonitor.isOnline } returns online
+            every { roadtripRepo.isServerConnected } returns MutableStateFlow(true)
             val savedState =
                 SavedStateHandle(
                     mapOf(ROADTRIP_DETAIL_SCREEN_ARG_ROADTRIP_ID to "roadtrip-1"),
@@ -186,6 +199,7 @@ class RoadtripDetailViewModelTest {
                     refreshUseCase,
                     mockk(relaxed = true),
                     mockk(relaxed = true),
+                    roadtripRepo,
                     networkMonitor,
                 )
             dispatcher.scheduler.advanceUntilIdle()

@@ -28,12 +28,15 @@ import br.com.vapstor.roadlog.presentation.components.ConnectionStatus
 import br.com.vapstor.roadlog.presentation.components.RoadtripFeedbackBanner
 import br.com.vapstor.roadlog.util.Constants
 
+/**
+ * Tela de detalhes da roadtrip.
+ * Renderiza o cabeçalho de progresso, a lista de cidades em acordeão e suporta pull-to-refresh.
+ */
 @Composable
 fun RoadtripDetailScreen(
     viewModel: RoadtripDetailViewModel,
     modifier: Modifier = Modifier,
 ) {
-    // A tela acompanha o estado apenas enquanto está ativa no ciclo de vida Android.
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val roadtrip = uiState.roadtrip
     val feedbackMessage =
@@ -103,7 +106,6 @@ private fun RoadtripDetailContent(
     onToggleEventCompleted: (String) -> Unit,
     onToggleEventSkipped: (String) -> Unit,
 ) {
-    // A ordenação e a cidade atual só são recalculadas quando a lista de cidades muda.
     val sortedCities = remember(roadtrip.cities) { roadtrip.cities.sortedBy { it.order } }
     val cityProgress =
         remember(sortedCities) {
@@ -117,7 +119,6 @@ private fun RoadtripDetailContent(
         }
     val currentCityId =
         remember(sortedCities) {
-            // A primeira cidade com atividade pendente guia a expansão; se acabou, fica a última.
             sortedCities
                 .firstOrNull { city ->
                     city.events.any {
@@ -127,13 +128,10 @@ private fun RoadtripDetailContent(
                 }?.id ?: sortedCities.lastOrNull()?.id
         }
 
-    // O estado inicial de expansão é determinado no primeiro frame de composição,
-    // eliminando recomposições extras e piscadas no primeiro frame de entrada da tela.
     var expandedCityIds by remember(currentCityId) {
         mutableStateOf(if (currentCityId != null) setOf(currentCityId) else emptySet())
     }
 
-    // A sequência da barra segue a ordem das cidades e dos eventos em cada cidade.
     val eventStatuses =
         remember(sortedCities) {
             sortedCities.flatMap { city -> city.events.map { it.status } }

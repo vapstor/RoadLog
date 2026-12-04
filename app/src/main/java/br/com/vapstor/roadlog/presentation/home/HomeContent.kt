@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,14 +28,14 @@ import br.com.vapstor.roadlog.presentation.PresentationConstants
 import br.com.vapstor.roadlog.presentation.components.ConnectionStatus
 import br.com.vapstor.roadlog.presentation.components.RoadtripFeedbackBanner
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Apresenta estados de carregamento, feedback e a lista de roadtrips disponíveis. */
 @Composable
 fun HomeContent(
+    modifier: Modifier = Modifier,
     uiState: HomeUiState,
     onRefresh: () -> Unit,
     onSelectRoadtrip: (String) -> Unit,
     onDismissError: () -> Unit = {},
-    modifier: Modifier = Modifier,
 ) {
     // Os estados vazios e de erro ficam separados do conteúdo para não esconder dados existentes.
     val feedbackMessage =
@@ -114,6 +113,7 @@ fun HomeContent(
     }
 }
 
+/** Apresenta o título e a orientação da tela inicial. */
 @Composable
 private fun HeaderSection() {
     Column(modifier = Modifier.padding(bottom = 8.dp)) {

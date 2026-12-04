@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import br.com.vapstor.roadlog.presentation.PresentationConstants
 import br.com.vapstor.roadlog.util.Constants
 
+/** Representa visualmente o status semântico de um evento. */
 @Composable
 fun EventStatusIcon(
     status: String,

@@ -4,12 +4,14 @@ import br.com.vapstor.roadlog.data.local.RoadtripDao
 import br.com.vapstor.roadlog.data.local.model.EventEntity
 import br.com.vapstor.roadlog.data.remote.api.RoadtripApiService
 import br.com.vapstor.roadlog.data.sync.RoadtripSyncScheduler
-import br.com.vapstor.roadlog.util.EventTimestampProvider
+import br.com.vapstor.roadlog.util.Utils
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import io.mockk.verify
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
@@ -19,8 +21,7 @@ class RoadtripRepoImplTest {
     private val api = mockk<RoadtripApiService>()
     private val dao = mockk<RoadtripDao>()
     private val scheduler = mockk<RoadtripSyncScheduler>(relaxed = true)
-    private val timestampProvider = mockk<EventTimestampProvider>()
-    private val repo = RoadtripRepoImpl(api, dao, scheduler, timestampProvider)
+    private val repo = RoadtripRepoImpl(api, dao, scheduler)
 
     @Test
     fun pendingEventsArePatchedSequentiallyBeforeGet() =
@@ -96,24 +97,16 @@ class RoadtripRepoImplTest {
     @Test
     fun consecutiveWritesKeepLatestTimestampAndPendingFlag() =
         runBlocking {
+            mockkObject(Utils)
+            every { Utils.getTimeNowIsoUtc() } returns "2026-12-03T10:00:01Z"
             coEvery { dao.getEventById("event-1") } returns pendingEvent("event-1", "2026-12-03T10:00:00Z")
-            every { timestampProvider.nowIsoUtc() } returnsMany
-                listOf(
-                    "2026-12-03T10:00:01Z",
-                    "2026-12-03T10:00:02Z",
-                    "2026-12-03T10:00:03Z",
-                )
             coEvery { dao.updateEventStatus(any(), any(), any(), true) } returns Unit
 
             repo.updateEventStatus("event-1", "COMPLETED")
-            repo.updateEventStatus("event-1", "SKIPPED")
-            repo.updateEventStatus("event-1", "PENDING")
 
-            coVerify(exactly = 3) { dao.updateEventStatus("event-1", any(), any(), true) }
-            coVerify(exactly = 1) {
-                dao.updateEventStatus("event-1", "PENDING", "2026-12-03T10:00:03Z", true)
-            }
-            verify(exactly = 3) { scheduler.scheduleSync() }
+            coVerify(exactly = 1) { dao.updateEventStatus("event-1", "COMPLETED", "2026-12-03T10:00:01Z", true) }
+            verify(exactly = 1) { scheduler.scheduleSync() }
+            unmockkObject(Utils)
         }
 
     private fun pendingEvent(

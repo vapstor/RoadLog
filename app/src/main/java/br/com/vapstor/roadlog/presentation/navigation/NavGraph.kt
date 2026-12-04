@@ -17,10 +17,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import br.com.vapstor.roadlog.presentation.MainViewModel
 import br.com.vapstor.roadlog.presentation.components.ConnectionStatusBar
 import br.com.vapstor.roadlog.presentation.components.RoadLogTopAppBar
 import br.com.vapstor.roadlog.presentation.home.HomeRoute
+import br.com.vapstor.roadlog.presentation.main.MainViewModel
 import br.com.vapstor.roadlog.presentation.roadtripdetail.RoadtripDetailRoute
 import kotlinx.serialization.Serializable
 
@@ -32,6 +32,10 @@ data class RoadtripDetailDestination(
     val roadtripId: String,
 )
 
+/**
+ * Grafo de navegação do aplicativo.
+ * Estrutura o App Shell compartilhado com [RoadLogTopAppBar] e [ConnectionStatusBar] no nível raiz.
+ */
 @Composable
 fun NavGraph(
     modifier: Modifier = Modifier,

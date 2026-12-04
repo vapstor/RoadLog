@@ -31,7 +31,7 @@ android {
             buildConfigField(
                 "String",
                 "ROADTRIP_BASE_URL",
-                "\"https://hat-naval-moses-kodak.trycloudflare.com/api/\"",
+                "\"https://attorney-eight-deaths-spoke.trycloudflare.com/api/\"",
             )
         }
         release {

@@ -12,6 +12,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
+/** Fornece o banco Room e o DAO usados pelo repositório local. */
 @Module
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {

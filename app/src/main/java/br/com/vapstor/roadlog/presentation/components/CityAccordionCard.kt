@@ -32,19 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import br.com.vapstor.roadlog.presentation.PresentationConstants
 
-/**
- * Cabeçalho e container expansível de uma cidade.
- *
- * @param cityName Nome da cidade.
- * @param cityOrder Ordem da cidade na viagem.
- * @param completedCount Quantidade de eventos concluídos.
- * @param skippedCount Quantidade de eventos pulados.
- * @param totalCount Quantidade total de eventos.
- * @param isExpanded Indica se o corpo do accordion está visível.
- * @param onToggleExpand Callback executado quando o usuário clica no cabeçalho.
- * @param content Conteúdo que aparece quando a cidade está expandida.
- * @param modifier Modificador de layout.
- */
+/** Renderiza o cabeçalho resumido e o conteúdo expansível de uma cidade. */
 @Composable
 fun CityAccordionCard(
     cityName: String,
