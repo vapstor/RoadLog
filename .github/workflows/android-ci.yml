@@ -41,7 +41,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+        run: chmod +x frontend/gradlew
 
       - name: Run ktlintCheck
         run: frontend/gradlew ktlintCheck
@@ -70,7 +70,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+        run: chmod +x frontend/gradlew
 
       - name: Build debug APK
         run: frontend/gradlew assembleDebug
@@ -99,7 +99,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+        run: chmod +x frontend/gradlew
 
       - name: Run unit tests
         run: frontend/gradlew testDebugUnitTest
