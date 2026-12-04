@@ -27,6 +27,10 @@ import br.com.vapstor.roadlog.presentation.components.EventStatusIcon
 import br.com.vapstor.roadlog.presentation.components.formatEventDate
 import br.com.vapstor.roadlog.util.Constants
 
+/**
+ * Seção de eventos de uma cidade e linha individual de cada evento.
+ * Permite marcar a conclusão (ícone da esquerda) e o pulo (ícone da direita) de forma atômica.
+ */
 @Composable
 internal fun CityEventsSection(
     events: List<Event>,

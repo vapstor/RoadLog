@@ -5,6 +5,7 @@ import br.com.vapstor.roadlog.data.sync.NetworkMonitor
 import br.com.vapstor.roadlog.domain.model.City
 import br.com.vapstor.roadlog.domain.model.Event
 import br.com.vapstor.roadlog.domain.model.Roadtrip
+import br.com.vapstor.roadlog.domain.repository.RoadtripRepo
 import br.com.vapstor.roadlog.domain.usecase.GetRoadtripsUseCase
 import br.com.vapstor.roadlog.domain.usecase.RefreshRoadtripsUseCase
 import br.com.vapstor.roadlog.presentation.components.ConnectionStatus
@@ -48,15 +49,18 @@ class HomeViewModelTest {
         runTest {
             val roadtrips = MutableStateFlow(listOf(roadtrip(isPending = false)))
             val online = MutableStateFlow(false)
+            val serverConnected = MutableStateFlow(true)
             val getUseCase = mockk<GetRoadtripsUseCase>()
             val refreshUseCase = mockk<RefreshRoadtripsUseCase>()
+            val roadtripRepo = mockk<RoadtripRepo>()
             val networkMonitor = mockk<NetworkMonitor>()
             every { getUseCase.invoke() } returns roadtrips
             coEvery { refreshUseCase.invoke() } returns Result.success(Unit)
             every { networkMonitor.isOnline } returns online
+            every { roadtripRepo.isServerConnected } returns serverConnected
 
             val viewModel =
-                HomeViewModel(getUseCase, refreshUseCase, networkMonitor)
+                HomeViewModel(getUseCase, refreshUseCase, roadtripRepo, networkMonitor)
 
             viewModel.uiState.test {
                 awaitItem()
@@ -93,14 +97,17 @@ class HomeViewModelTest {
     fun reconnectAutomaticallyChecksServerAndRestoresConnectedStatus() =
         runTest {
             val online = MutableStateFlow(false)
+            val serverConnected = MutableStateFlow(true)
             val getUseCase = mockk<GetRoadtripsUseCase>()
             val refreshUseCase = mockk<RefreshRoadtripsUseCase>()
+            val roadtripRepo = mockk<RoadtripRepo>()
             val networkMonitor = mockk<NetworkMonitor>()
             every { getUseCase.invoke() } returns MutableStateFlow(listOf(roadtrip(isPending = false)))
             coEvery { refreshUseCase.invoke() } returns Result.success(Unit)
             every { networkMonitor.isOnline } returns online
+            every { roadtripRepo.isServerConnected } returns serverConnected
 
-            val viewModel = HomeViewModel(getUseCase, refreshUseCase, networkMonitor)
+            val viewModel = HomeViewModel(getUseCase, refreshUseCase, roadtripRepo, networkMonitor)
 
             viewModel.uiState.test {
                 awaitItem()

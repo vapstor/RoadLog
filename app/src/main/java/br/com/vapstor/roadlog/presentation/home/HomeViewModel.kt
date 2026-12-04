@@ -2,10 +2,8 @@ package br.com.vapstor.roadlog.presentation.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import br.com.vapstor.roadlog.data.mapper.RoadtripSyncErrorMapper
 import br.com.vapstor.roadlog.data.sync.NetworkMonitor
-import br.com.vapstor.roadlog.domain.model.RoadtripSyncErrorType
-import br.com.vapstor.roadlog.domain.model.RoadtripSyncException
+import br.com.vapstor.roadlog.domain.repository.RoadtripRepo
 import br.com.vapstor.roadlog.domain.usecase.GetRoadtripsUseCase
 import br.com.vapstor.roadlog.domain.usecase.RefreshRoadtripsUseCase
 import br.com.vapstor.roadlog.presentation.PresentationConstants
@@ -26,26 +24,20 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/**
- * ViewModel responsável pelo gerenciamento de estado da tela inicial (Home).
- * Segue a arquitetura limpa:
- * - Room atua como a Fonte Única de Verdade (SSOT), emitindo dados locais reativamente.
- * - O estado contínuo de rede (dispositivo + servidor) é separado dos erros pontuais de operação (errorMessage).
- */
+/** Coordena o estado da tela inicial a partir do cache Room e da sincronização remota. */
 @HiltViewModel
 class HomeViewModel
     @Inject
     constructor(
         private val getRoadtripsUseCase: GetRoadtripsUseCase,
         private val refreshRoadtripsUseCase: RefreshRoadtripsUseCase,
+        private val roadtripRepo: RoadtripRepo,
         private val networkMonitor: NetworkMonitor,
     ) : ViewModel() {
         private val isLoading = MutableStateFlow(true)
         private val errorMessage = MutableStateFlow<String?>(null)
         private val selectedRoadtripId = MutableStateFlow<String?>(null)
-        private val isServerConnected = MutableStateFlow(false)
 
-        // Filtra os dados emitidos pelo Room mantendo reatividade local.
         private val roadtripsFlow =
             getRoadtripsUseCase()
                 .catch { throwable ->
@@ -60,10 +52,8 @@ class HomeViewModel
                     }
                 }
 
-        // Combina conectividade do dispositivo (isOnline) com a saúde da API (isServerConnected)
-        // para derivar um dos 3 estados: CONNECTED, SERVER_DISCONNECTED ou OFFLINE.
         private val connectivityFlow =
-            combine(networkMonitor.isOnline, isServerConnected) { online, serverConnected ->
+            combine(networkMonitor.isOnline, roadtripRepo.isServerConnected) { online, serverConnected ->
                 when {
                     !online -> ConnectionStatus.OFFLINE
                     !serverConnected -> ConnectionStatus.SERVER_DISCONNECTED
@@ -117,6 +107,7 @@ class HomeViewModel
 
         private fun observeNetworkRecovery() {
             viewModelScope.launch {
+                // Ignora o estado inicial para não repetir o refresh da inicialização.
                 networkMonitor.isOnline.drop(1).collect { online ->
                     if (online) {
                         errorMessage.value = null
@@ -146,23 +137,9 @@ class HomeViewModel
                             } catch (exception: Exception) {
                                 Result.failure(exception)
                             }
-                        refreshResult.fold(
-                            onSuccess = {
-                                isServerConnected.value = true
-                            },
-                            onFailure = { throwable ->
-                                errorMessage.value = PresentationConstants.errorMessage(throwable)
-                                val syncException =
-                                    throwable as? RoadtripSyncException ?: RoadtripSyncErrorMapper.map(throwable)
-                                if (syncException.type != RoadtripSyncErrorType.UNKNOWN) {
-                                    isServerConnected.value = false
-                                } else {
-                                    if (networkMonitor.isOnline.value) {
-                                        isServerConnected.value = true
-                                    }
-                                }
-                            },
-                        )
+                        refreshResult.onFailure { throwable ->
+                            errorMessage.value = PresentationConstants.errorMessage(throwable)
+                        }
                     }
                 val remaining = (minDurationMs - elapsed).coerceAtLeast(0L)
                 if (remaining > 0) {

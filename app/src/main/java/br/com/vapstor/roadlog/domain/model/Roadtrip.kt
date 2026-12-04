@@ -1,7 +1,7 @@
 package br.com.vapstor.roadlog.domain.model
 
 /**
- *  Model para espelhar o que é recebido da API e para ser usado na UI.
+ * Modelos de domínio representando uma viagem (roadtrip), suas cidades e eventos.
  */
 data class Roadtrip(
     val id: String,

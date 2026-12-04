@@ -25,12 +25,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import br.com.vapstor.roadlog.R
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 
+/**
+ * Tela de Splash do aplicativo RoadLog.
+ * Exibe o logotipo e o slogan com transição temporizada para a tela principal.
+ */
 @Composable
 fun RoadLogSplashScreen(onFinished: () -> Unit) {
     LaunchedEffect(Unit) {
-        delay(1_700)
+        delay(1_700.milliseconds)
         onFinished()
     }
 

@@ -3,10 +3,8 @@ package br.com.vapstor.roadlog.presentation.roadtripdetail
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import br.com.vapstor.roadlog.data.mapper.RoadtripSyncErrorMapper
 import br.com.vapstor.roadlog.data.sync.NetworkMonitor
-import br.com.vapstor.roadlog.domain.model.RoadtripSyncErrorType
-import br.com.vapstor.roadlog.domain.model.RoadtripSyncException
+import br.com.vapstor.roadlog.domain.repository.RoadtripRepo
 import br.com.vapstor.roadlog.domain.usecase.GetRoadtripsUseCase
 import br.com.vapstor.roadlog.domain.usecase.RefreshRoadtripsUseCase
 import br.com.vapstor.roadlog.domain.usecase.ToggleEventCompletedUseCase
@@ -31,8 +29,7 @@ import kotlinx.coroutines.launch
 
 /**
  * ViewModel responsável pelo gerenciamento de estado da tela de detalhes da Roadtrip.
- * Garante que o Room opere como SSOT, isolando erros de operação (banner dismissable)
- * do status contínuo de conectividade (barra inferior de 3 estados).
+ * Garante que o Room opere como SSOT e que a UI observe apenas o banco local.
  */
 @HiltViewModel
 class RoadtripDetailViewModel
@@ -43,18 +40,18 @@ class RoadtripDetailViewModel
         private val refreshRoadtripsUseCase: RefreshRoadtripsUseCase,
         private val toggleEventCompletedUseCase: ToggleEventCompletedUseCase,
         private val toggleEventSkippedUseCase: ToggleEventSkippedUseCase,
+        private val roadtripRepo: RoadtripRepo,
         private val networkMonitor: NetworkMonitor,
     ) : ViewModel() {
         private val roadtripId: String = checkNotNull(savedStateHandle[ROADTRIP_DETAIL_SCREEN_ARG_ROADTRIP_ID])
 
         private val _uiState = MutableStateFlow(RoadtripDetailUiState())
         val uiState: StateFlow<RoadtripDetailUiState> = _uiState.asStateFlow()
-        private val isServerConnected = MutableStateFlow(true)
 
         init {
             observeRoadtrip()
             viewModelScope.launch {
-                combine(networkMonitor.isOnline, isServerConnected) { online, serverConnected ->
+                combine(networkMonitor.isOnline, roadtripRepo.isServerConnected) { online, serverConnected ->
                     when {
                         !online -> ConnectionStatus.OFFLINE
                         !serverConnected -> ConnectionStatus.SERVER_DISCONNECTED
@@ -123,20 +120,6 @@ class RoadtripDetailViewModel
                             } catch (exception: Exception) {
                                 Result.failure(exception)
                             }
-                        result.fold(
-                            onSuccess = {
-                                isServerConnected.value = true
-                            },
-                            onFailure = { throwable ->
-                                // Apenas falhas de rede/servidor (CONNECTION, TIMEOUT, SERVER) marcam o servidor como desconectado.
-                                // Falhas locais (Room/banco) mantêm o status de conexão inalterado.
-                                val syncException =
-                                    throwable as? RoadtripSyncException ?: RoadtripSyncErrorMapper.map(throwable)
-                                if (syncException.type != RoadtripSyncErrorType.UNKNOWN) {
-                                    isServerConnected.value = false
-                                }
-                            },
-                        )
                     }
                 val remaining = (minDurationMs - elapsed).coerceAtLeast(0L)
                 if (remaining > 0) {

@@ -13,10 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- *  Classe responsável por monitorar a conectividade de rede e acionar a sincronização de roadtrips quando a internet estiver disponível.
- *  - Observa mudanças na conectividade de rede usando [ConnectivityManager].
- *  - Mantém um estado reativo de conectividade em [_isOnline] que pode ser observado por outras partes do app.
- *  - Quando a conectividade é restabelecida, aciona o [RoadtripSyncScheduler] para sincronizar roadtrips pendentes.
+ * Monitor reativo de conectividade de rede do dispositivo via [ConnectivityManager].
  */
 @Singleton
 class NetworkMonitor
@@ -50,7 +47,6 @@ class NetworkMonitor
             val networkCallback =
                 object : ConnectivityManager.NetworkCallback() {
                     override fun onAvailable(network: Network) {
-                        // O Android entrega as capacidades em seguida; só então confirma acesso validado.
                         defaultNetwork = network
                     }
 
@@ -58,7 +54,6 @@ class NetworkMonitor
                         network: Network,
                         networkCapabilities: NetworkCapabilities,
                     ) {
-                        // Ignora callbacks de redes antigas durante a troca do transporte padrão.
                         if (defaultNetwork == network) {
                             updateOnlineState(
                                 networkCapabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
@@ -68,7 +63,6 @@ class NetworkMonitor
                     }
 
                     override fun onLost(network: Network) {
-                        // A perda de uma rede que já deixou de ser padrão não altera o estado atual.
                         if (defaultNetwork == network) {
                             defaultNetwork = null
                             updateOnlineState(false)
@@ -77,11 +71,9 @@ class NetworkMonitor
                     }
                 }
 
-            // Registra a callback padrão para observar mudanças de disponibilidade e validação.
             connectivityManager.registerDefaultNetworkCallback(networkCallback)
             callback = networkCallback
 
-            // Confere o estado atual
             val initialOnline = checkInitialOnlineState()
             _isOnline.value = initialOnline
             if (initialOnline) {

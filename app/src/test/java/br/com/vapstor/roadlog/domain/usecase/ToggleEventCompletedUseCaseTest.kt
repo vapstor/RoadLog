@@ -6,6 +6,8 @@ import br.com.vapstor.roadlog.util.Constants.STATUS_COMPLETED
 import br.com.vapstor.roadlog.util.Constants.STATUS_PENDING
 import br.com.vapstor.roadlog.util.Constants.STATUS_SKIPPED
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -13,6 +15,7 @@ import org.junit.Test
 
 class ToggleEventCompletedUseCaseTest {
     class FakeRoadtripRepo : RoadtripRepo {
+        override val isServerConnected: StateFlow<Boolean> = MutableStateFlow(true)
         var currentStatusValue: String = STATUS_PENDING
         var updatedEventId: String? = null
         var updatedStatus: String? = null

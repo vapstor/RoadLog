@@ -23,6 +23,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import br.com.vapstor.roadlog.presentation.PresentationConstants
 
+/** Exibe feedback recuperável de erro, com ações de dispensar e tentar novamente. */
 @Composable
 @Preview(showBackground = true)
 fun RoadtripFeedbackBanner(

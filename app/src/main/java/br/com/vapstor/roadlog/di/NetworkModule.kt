@@ -14,7 +14,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 
 /**
- *  Módulo para injeção de dependência
+ * Fornece o cliente Retrofit e a API usada pela sincronização de dados.
  */
 @Module
 @InstallIn(SingletonComponent::class)

@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import br.com.vapstor.roadlog.util.Constants
 
+/** Renderiza o progresso contínuo da viagem na ordem dos eventos. */
 @Composable
 fun RoadtripProgressBar(
     eventStatuses: List<String>,

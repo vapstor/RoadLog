@@ -27,6 +27,7 @@ enum class ConnectionStatus {
     OFFLINE,
 }
 
+/** Exibe o estado de conectividade e eventuais alterações pendentes de sincronização. */
 @Composable
 fun ConnectionStatusBar(
     modifier: Modifier = Modifier,

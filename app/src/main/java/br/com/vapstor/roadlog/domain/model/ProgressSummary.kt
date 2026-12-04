@@ -3,7 +3,7 @@ package br.com.vapstor.roadlog.domain.model
 import br.com.vapstor.roadlog.util.Constants
 
 /**
- *  Resumo do progresso de uma viagem, calculado a partir dos eventos observados.
+ * Resumo do progresso da viagem calculado a partir dos status dos eventos.
  */
 data class ProgressSummary(
     val totalCount: Int,

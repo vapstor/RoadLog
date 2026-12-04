@@ -1,4 +1,4 @@
-package br.com.vapstor.roadlog.presentation
+package br.com.vapstor.roadlog.presentation.main
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
 data class MainUiState(
-    val connectionStatus: ConnectionStatus = ConnectionStatus.CONNECTED,
+    val connectionStatus: ConnectionStatus = ConnectionStatus.OFFLINE,
     val hasPendingSync: Boolean = false,
 )
 
@@ -31,10 +31,15 @@ class MainViewModel
         val uiState: StateFlow<MainUiState> =
             combine(
                 networkMonitor.isOnline,
+                roadtripRepo.isServerConnected,
                 roadtripRepo.observeRoadtrips(),
-            ) { isOnline, roadtrips ->
+            ) { isOnline, isServerConnected, roadtrips ->
                 val connectionStatus =
-                    if (isOnline) ConnectionStatus.CONNECTED else ConnectionStatus.OFFLINE
+                    when {
+                        !isOnline -> ConnectionStatus.OFFLINE
+                        !isServerConnected -> ConnectionStatus.SERVER_DISCONNECTED
+                        else -> ConnectionStatus.CONNECTED
+                    }
                 val hasPending =
                     roadtrips.any { roadtrip ->
                         roadtrip.cities.any { city ->

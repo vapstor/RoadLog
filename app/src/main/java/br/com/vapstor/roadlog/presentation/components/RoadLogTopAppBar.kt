@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import br.com.vapstor.roadlog.R
 
+/** Barra compartilhada com identidade visual, tema e navegação opcional. */
 @Composable
 fun RoadLogTopAppBar(
     isDarkTheme: Boolean,

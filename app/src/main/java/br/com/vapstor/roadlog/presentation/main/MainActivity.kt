@@ -1,4 +1,4 @@
-package br.com.vapstor.roadlog.presentation
+package br.com.vapstor.roadlog.presentation.main
 
 import android.os.Bundle
 import androidx.activity.compose.setContent
@@ -12,11 +12,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import androidx.core.view.WindowCompat
+import br.com.vapstor.roadlog.presentation.RoadLogSplashScreen
 import br.com.vapstor.roadlog.presentation.navigation.NavGraph
 import br.com.vapstor.roadlog.presentation.theme.RoadLogTheme
 import br.com.vapstor.roadlog.util.Constants
 import dagger.hilt.android.AndroidEntryPoint
 
+/**
+ * Activity principal do RoadLog.
+ * Configura suporte edge-to-edge, persistência de preferência de tema e Splash Screen.
+ */
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

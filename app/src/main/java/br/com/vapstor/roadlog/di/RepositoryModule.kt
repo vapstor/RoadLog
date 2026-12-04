@@ -8,6 +8,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
+/** Liga a interface de domínio à implementação offline-first do repositório. */
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {

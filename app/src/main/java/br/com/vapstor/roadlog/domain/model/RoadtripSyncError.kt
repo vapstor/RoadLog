@@ -8,8 +8,7 @@ enum class RoadtripSyncErrorType {
 }
 
 /**
- *  Exceção customizada para representar erros de sincronização de roadtrips.
- *  O tipo de erro é representado pelo enum [RoadtripSyncErrorType].
+ * Exceção customizada de sincronização mapeada para a camada de domínio.
  */
 class RoadtripSyncException(
     val type: RoadtripSyncErrorType,

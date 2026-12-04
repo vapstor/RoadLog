@@ -16,6 +16,10 @@ import androidx.compose.ui.unit.dp
 import br.com.vapstor.roadlog.presentation.components.RoadtripProgressBar
 import br.com.vapstor.roadlog.util.Constants
 
+/**
+ * Cabeçalho da tela de detalhes de roadtrip.
+ * Exibe o título da viagem, resumo formatado do progresso e a barra de progresso em segmentos.
+ */
 @Composable
 internal fun RoadtripDetailHeader(
     title: String,
