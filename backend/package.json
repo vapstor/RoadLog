@@ -1,0 +1,14 @@
+{
+  "name": "roadlog-backend",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0"
+  },
+  "keywords": []
+}

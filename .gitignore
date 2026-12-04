@@ -1,15 +1,15 @@
 # Android and Gradle
-.gradle/
-**/build/
-local.properties
-.kotlin/
-.externalNativeBuild/
-.cxx/
-captures/
-*.hprof
-*.iml
+frontend/.gradle/
+frontend/**/build/
+frontend/local.properties
+frontend/.kotlin/
+frontend/.externalNativeBuild/
+frontend/.cxx/
+frontend/captures/
+frontend/**/*.hprof
 *.keystore
 *.jks
+*.iml
 
 # IDE and operating system
 .idea/
@@ -17,10 +17,15 @@ captures/
 Thumbs.db
 *.log
 
+# Node.js
+backend/**/node_modules/
+backend/data/db.json
+
 # Local agent, skills, and editor tooling
 .agents/
 .claude/
 .cursor/
+.vscode/
 **/skills/
 .github/skills/
 skills-lock.json

@@ -41,10 +41,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+        run: chmod +x ./frontend/gradlew
 
       - name: Run ktlintCheck
-        run: ./gradlew ktlintCheck
+        run: ./frontend/gradlew -p frontend ktlintCheck
 
   build:
     name: 2. Gradle Build
@@ -70,10 +70,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+        run: chmod +x ./frontend/gradlew
 
       - name: Build debug APK
-        run: ./gradlew assembleDebug
+        run: ./frontend/gradlew -p frontend assembleDebug
 
   unit-tests:
     name: 3. Unit Tests
@@ -99,14 +99,14 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+        run: chmod +x ./frontend/gradlew
 
       - name: Run unit tests
-        run: ./gradlew testDebugUnitTest
+        run: ./frontend/gradlew -p frontend testDebugUnitTest
 
       - name: Upload unit test results
         if: always()
         uses: actions/upload-artifact@v6
         with:
           name: unit-test-results
-          path: "**/build/test-results/**/*.xml"
+          path: "./frontend/**/build/test-results/**/*.xml"

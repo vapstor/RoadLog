@@ -1,0 +1,199 @@
+{
+  "roadtrips": [
+    {
+      "id": "sc-serra-vale-2026",
+      "title": "Rota Vale & Serra SC",
+      "cities": [
+        {
+          "id": "florianopolis",
+          "name": "Florianópolis",
+          "order": 1,
+          "latitude": -27.5954,
+          "longitude": -48.548,
+          "events": [
+            {
+              "id": "evt-fln-1",
+              "title": "Nascer do sol na Lagoa da Conceição",
+              "status": "COMPLETED",
+              "updatedAt": "2026-11-30T11:15:00Z"
+            },
+            {
+              "id": "evt-fln-2",
+              "title": "Mirante da Ponte Hercílio Luz",
+              "status": "SKIPPED",
+              "updatedAt": "2026-11-30T13:40:00Z"
+            }
+          ]
+        },
+        {
+          "id": "blumenau",
+          "name": "Blumenau",
+          "order": 2,
+          "latitude": -26.9194,
+          "longitude": -49.0661,
+          "events": [
+            {
+              "id": "evt-bnu-1",
+              "title": "Vila Germânica / Oktoberfest",
+              "status": "COMPLETED",
+              "updatedAt": "2026-11-30T17:10:00Z"
+            },
+            {
+              "id": "evt-bnu-2",
+              "title": "Rua XV de Novembro",
+              "status": "PENDING",
+              "updatedAt": "2026-11-30T17:25:00Z"
+            },
+            {
+              "id": "evt-bnu-3",
+              "title": "Parque Ramiro Ruediger",
+              "status": "PENDING",
+              "updatedAt": "2026-11-30T17:35:00Z"
+            }
+          ]
+        },
+        {
+          "id": "pomerode",
+          "name": "Pomerode",
+          "order": 3,
+          "latitude": -26.7408,
+          "longitude": -49.1767,
+          "events": [
+            {
+              "id": "evt-pmd-1",
+              "title": "Rota do Enxaimel",
+              "status": "PENDING",
+              "updatedAt": "2026-11-30T18:00:00Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rs-serra-gaucha-2026",
+      "title": "Serra Gaúcha Express",
+      "cities": [
+        {
+          "id": "gramado",
+          "name": "Gramado",
+          "order": 1,
+          "latitude": -29.3746,
+          "longitude": -50.8764,
+          "events": [
+            {
+              "id": "evt-grm-1",
+              "title": "Caminhada no Lago Negro",
+              "status": "COMPLETED",
+              "updatedAt": "2026-11-15T12:20:00Z"
+            },
+            {
+              "id": "evt-grm-2",
+              "title": "Rua Coberta e Palácio dos Festivais",
+              "status": "COMPLETED",
+              "updatedAt": "2026-11-15T15:45:00Z"
+            }
+          ]
+        },
+        {
+          "id": "canela",
+          "name": "Canela",
+          "order": 2,
+          "latitude": -29.3658,
+          "longitude": -50.8124,
+          "events": [
+            {
+              "id": "evt-cnl-1",
+              "title": "Cascata do Caracol",
+              "status": "COMPLETED",
+              "updatedAt": "2026-11-15T18:15:00Z"
+            },
+            {
+              "id": "evt-cnl-2",
+              "title": "Catedral de Pedra ao entardecer",
+              "status": "SKIPPED",
+              "updatedAt": "2026-11-15T21:05:00Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sc-serra-catarinense-2026",
+      "title": "Expedição Serra Catarinense",
+      "cities": [
+        {
+          "id": "urubici",
+          "name": "Urubici",
+          "order": 1,
+          "latitude": -28.015,
+          "longitude": -49.5917,
+          "events": [
+            {
+              "id": "evt-urb-1",
+              "title": "Morro da Igreja e Pedra Furada",
+              "status": "PENDING",
+              "updatedAt": "2026-12-01T12:00:00Z"
+            },
+            {
+              "id": "evt-urb-2",
+              "title": "Serra do Corvo Branco",
+              "status": "PENDING",
+              "updatedAt": "2026-12-01T12:20:00Z"
+            }
+          ]
+        },
+        {
+          "id": "bom-jardim-da-serra",
+          "name": "Bom Jardim da Serra",
+          "order": 2,
+          "latitude": -28.3369,
+          "longitude": -49.6247,
+          "events": [
+            {
+              "id": "evt-bjs-1",
+              "title": "Mirante da Serra do Rio do Rastro",
+              "status": "PENDING",
+              "updatedAt": "2026-12-01T13:10:00Z"
+            },
+            {
+              "id": "evt-bjs-2",
+              "title": "Cânion das Laranjeiras",
+              "status": "PENDING",
+              "updatedAt": "2026-12-01T13:30:00Z"
+            }
+          ]
+        },
+        {
+          "id": "sao-joaquim",
+          "name": "São Joaquim",
+          "order": 3,
+          "latitude": -28.2936,
+          "longitude": -49.9317,
+          "events": [
+            {
+              "id": "evt-sjq-1",
+              "title": "Degustação em vinícola de altitude",
+              "status": "PENDING",
+              "updatedAt": "2026-12-01T14:15:00Z"
+            }
+          ]
+        },
+        {
+          "id": "lages",
+          "name": "Lages",
+          "order": 4,
+          "latitude": -27.8161,
+          "longitude": -50.3261,
+          "events": [
+            {
+              "id": "evt-lgs-1",
+              "title": "Parada gastronômica na Coxilha Rica",
+              "status": "PENDING",
+              "updatedAt": "2026-12-01T15:00:00Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
