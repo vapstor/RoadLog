@@ -17,6 +17,10 @@ captures/
 Thumbs.db
 *.log
 
+# Node.js
+**/node_modules/
+/backend/data/db.json
+
 # Local agent, skills, and editor tooling
 .agents/
 .claude/
