@@ -73,7 +73,7 @@ jobs:
         run: chmod +x ./frontend/gradlew
 
       - name: Build debug APK
-        run: ./frontend/gradlew assembleDebug
+        run: ./frontend/gradlew -p frontend assembleDebug
 
   unit-tests:
     name: 3. Unit Tests
@@ -102,7 +102,7 @@ jobs:
         run: chmod +x ./frontend/gradlew
 
       - name: Run unit tests
-        run: ./frontend/gradlew testDebugUnitTest
+        run: ./frontend/gradlew -p frontend testDebugUnitTest
 
       - name: Upload unit test results
         if: always()
