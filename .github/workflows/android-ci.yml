@@ -44,7 +44,7 @@ jobs:
         run: chmod +x ./frontend/gradlew
 
       - name: Run ktlintCheck
-        run: ./frontend/gradlew ktlintCheck
+        run: ./frontend/gradlew -p frontend ktlintCheck
 
   build:
     name: 2. Gradle Build
