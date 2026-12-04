@@ -25,6 +25,7 @@ backend/data/db.json
 .agents/
 .claude/
 .cursor/
+.vscode/
 **/skills/
 .github/skills/
 skills-lock.json

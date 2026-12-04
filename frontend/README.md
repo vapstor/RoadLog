@@ -10,7 +10,6 @@ RoadLog é um aplicativo Android offline-first para acompanhar uma road trip por
 - Room como fonte única de verdade
 - Retrofit com Kotlin Serialization
 - WorkManager para sincronização em background
-- Express como backend local persistido em JSON
 - R8/ProGuard para o APK release
 
 ## Arquitetura
@@ -25,7 +24,6 @@ UI Compose -> ViewModel -> UseCase -> Repository -> Room/Retrofit
 - `data`: entidades Room, DAO, DTOs, mapeadores, repositório e sincronização.
 - `presentation`: estados, ViewModels, navegação e componentes Compose.
 - `di`: ligação entre Hilt, banco, Retrofit e repositório.
-- `backend`: API Express e persistência em `data/db.json`.
 
 O Room é a fonte única de verdade. A UI nunca grava diretamente no banco ou chama a API.
 
@@ -51,20 +49,7 @@ Essa ordem evita que um GET apague uma edição local nova feita durante o sync.
 
 ## Executar o backend
 
-```powershell
-cd C:\Users\acaua\AndroidStudioProjects\RoadLog\backend
-npm install
-npm start
-```
-
-Endpoints:
-
-- `GET /health`
-- `GET /api/roadtrips`
-- `PATCH /api/roadtrips/:roadtripId/events/:eventId`
-- `POST /api/roadtrips/reset`
-
-No Android Emulator, `10.0.2.2:3000` representa `localhost` da máquina host.
+Para instalar, iniciar e configurar o backend, consulte o [README do backend](../backend/README.md).
 
 ## Executar o app
 
@@ -72,15 +57,32 @@ No Android Studio:
 
 1. Abra o diretório `frontend`.
 2. Sincronize o Gradle.
-3. Execute a configuração `app` em um emulator/API compatível.
-4. Para demo offline, desligue a rede do emulator, altere eventos e reative a rede.
+3. Execute a configuração `app` em um emulador ou dispositivo conectado.
 
-URLs configuradas em `build.gradle.kts`:
+### Localmente (HTTP)
 
-- Debug: Cloudflare Tunnel atual ou backend local.
-- Release: backend local de demo em `http://10.0.2.2:3000/api/`.
+1. Inicie o backend conforme o [README do backend](../backend/README.md).
+2. Permita tráfego HTTP com `android:usesCleartextTraffic="true"` no elemento `<application>` do manifest.
+3. Com o emulador ou dispositivo conectado ao ADB, execute:
+   ```powershell
+   adb reverse tcp:3000 tcp:3000
+   ```
+4. Em `frontend/app/build.gradle.kts`, altere `ROADTRIP_BASE_URL` do build type utilizado para `http://localhost:3000/api/`, mantendo `/api/` no final. Por exemplo, no `debug`:
+   ```kotlin
+   buildConfigField("String", "ROADTRIP_BASE_URL", "\"http://localhost:3000/api/\"")
+   ```
 
-Para uma API pública, configure HTTPS e substitua o endereço release.
+### Via Cloudflare Tunnel (HTTPS)
+
+1. Inicie o backend conforme o [README do backend](../backend/README.md).
+2. Execute:
+   ```powershell
+   cloudflared tunnel --url http://localhost:3000
+   ```
+3. Em `frontend/app/build.gradle.kts`, configure `ROADTRIP_BASE_URL` para a URL HTTPS exibida pelo comando, acrescentando `/api/` ao final:
+   ```kotlin
+   buildConfigField("String", "ROADTRIP_BASE_URL", "\"https://seu-host.trycloudflare.com/api/\"")
+   ```
 
 ## Release/R8
 
@@ -92,17 +94,12 @@ O build release ativa:
 
 As regras preservam DTOs kotlinx.serialization, implementações Room, Hilt e o worker. Roteamento com navigation type-safe depende das classes de destino; o build release deve ser validado em emulator real antes da demo.
 
-```powershell
-cd C:\Users\acaua\AndroidStudioProjects\RoadLog\frontend
-./gradlew assembleRelease
-```
+## Verificações
 
-## Validação
+Na pasta `frontend`, execute:
 
 ```powershell
 ./gradlew ktlintCheck
 ./gradlew testDebugUnitTest
 ./gradlew assembleRelease
 ```
-
-Os testes cobrem use cases, progresso, merge LWW, cliques consecutivos, sync sequencial, falhas transitórias e estados de ViewModel.
