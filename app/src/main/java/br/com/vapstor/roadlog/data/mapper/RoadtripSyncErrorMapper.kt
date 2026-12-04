@@ -12,6 +12,9 @@ import java.util.concurrent.TimeoutException
 import kotlinx.coroutines.CancellationException
 import retrofit2.HttpException
 
+/**
+ * Mapeador de exceções de rede e I/O para [RoadtripSyncException].
+ */
 internal object RoadtripSyncErrorMapper {
     fun map(throwable: Throwable): RoadtripSyncException {
         if (throwable is CancellationException) {
@@ -21,31 +24,43 @@ internal object RoadtripSyncErrorMapper {
         val causes = generateSequence(throwable) { it.cause }
         val type =
             when {
-                causes.any { it is SocketTimeoutException || it is TimeoutException } ->
+                causes.any { it is SocketTimeoutException || it is TimeoutException } -> {
                     RoadtripSyncErrorType.TIMEOUT
-                causes.any { it is HttpException } ->
+                }
+
+                causes.any { it is HttpException } -> {
                     RoadtripSyncErrorType.SERVER
+                }
+
                 causes.any {
                     it is ConnectException ||
                         it is UnknownHostException ||
                         it is NoRouteToHostException ||
                         it is SocketException ||
                         it is IOException
-                } ->
+                } -> {
                     RoadtripSyncErrorType.CONNECTION
+                }
+
                 causes.any { cause ->
                     val message = cause.message.orEmpty().lowercase()
                     message.contains("failed to fetch") ||
                         message.contains("failed to connect") ||
                         message.contains("network is unreachable")
-                } ->
+                } -> {
                     RoadtripSyncErrorType.CONNECTION
+                }
+
                 causes.any { cause ->
                     val message = cause.message.orEmpty().lowercase()
                     message.contains("timeout") || message.contains("timed out")
-                } ->
+                } -> {
                     RoadtripSyncErrorType.TIMEOUT
-                else -> RoadtripSyncErrorType.UNKNOWN
+                }
+
+                else -> {
+                    RoadtripSyncErrorType.UNKNOWN
+                }
             }
 
         return RoadtripSyncException(type)

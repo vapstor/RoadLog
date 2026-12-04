@@ -4,11 +4,13 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.vapstor.roadlog.data.sync.NetworkMonitor
-import br.com.vapstor.roadlog.domain.model.RoadtripSyncErrorType
-import br.com.vapstor.roadlog.domain.model.RoadtripSyncException
+import br.com.vapstor.roadlog.domain.repository.RoadtripRepo
 import br.com.vapstor.roadlog.domain.usecase.GetRoadtripsUseCase
 import br.com.vapstor.roadlog.domain.usecase.RefreshRoadtripsUseCase
+import br.com.vapstor.roadlog.domain.usecase.ToggleEventCompletedUseCase
+import br.com.vapstor.roadlog.domain.usecase.ToggleEventSkippedUseCase
 import br.com.vapstor.roadlog.presentation.PresentationConstants
+import br.com.vapstor.roadlog.presentation.components.ConnectionStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlin.system.measureTimeMillis
@@ -19,10 +21,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/**
+ * ViewModel responsável pelo gerenciamento de estado da tela de detalhes da Roadtrip.
+ * Garante que o Room opere como SSOT e que a UI observe apenas o banco local.
+ */
 @HiltViewModel
 class RoadtripDetailViewModel
     @Inject
@@ -30,6 +38,9 @@ class RoadtripDetailViewModel
         savedStateHandle: SavedStateHandle,
         private val getRoadtripsUseCase: GetRoadtripsUseCase,
         private val refreshRoadtripsUseCase: RefreshRoadtripsUseCase,
+        private val toggleEventCompletedUseCase: ToggleEventCompletedUseCase,
+        private val toggleEventSkippedUseCase: ToggleEventSkippedUseCase,
+        private val roadtripRepo: RoadtripRepo,
         private val networkMonitor: NetworkMonitor,
     ) : ViewModel() {
         private val roadtripId: String = checkNotNull(savedStateHandle[ROADTRIP_DETAIL_SCREEN_ARG_ROADTRIP_ID])
@@ -40,19 +51,26 @@ class RoadtripDetailViewModel
         init {
             observeRoadtrip()
             viewModelScope.launch {
-                networkMonitor.networkAvailable.collect {
-                    _uiState.update { it.copy(errorMessage = null) }
+                combine(networkMonitor.isOnline, roadtripRepo.isServerConnected) { online, serverConnected ->
+                    when {
+                        !online -> ConnectionStatus.OFFLINE
+                        !serverConnected -> ConnectionStatus.SERVER_DISCONNECTED
+                        else -> ConnectionStatus.CONNECTED
+                    }
+                }.collect { status ->
+                    _uiState.update { it.copy(connectionStatus = status) }
                 }
             }
+            observeNetworkRecovery()
+            refresh(minDurationMs = 0L, showIndicator = false)
+        }
+
+        private fun observeNetworkRecovery() {
             viewModelScope.launch {
-                networkMonitor.networkLost.collect {
-                    _uiState.update {
-                        it.copy(
-                            errorMessage =
-                                PresentationConstants.errorMessage(
-                                    RoadtripSyncException(RoadtripSyncErrorType.CONNECTION),
-                                ),
-                        )
+                networkMonitor.isOnline.drop(1).collect { online ->
+                    if (online) {
+                        _uiState.update { it.copy(errorMessage = null) }
+                        refresh(minDurationMs = 0L, showIndicator = false)
                     }
                 }
             }
@@ -60,22 +78,38 @@ class RoadtripDetailViewModel
 
         private fun observeRoadtrip() {
             viewModelScope.launch {
-                // O Room emite a fonte de verdade; selecionar aqui mantém a tela reativa a syncs.
                 getRoadtripsUseCase()
                     .map { list -> list.find { it.id == roadtripId } }
                     .catch { throwable ->
+                        // Erros locais do Room não afetam o status de conectividade de rede/servidor.
                         _uiState.update { it.copy(errorMessage = PresentationConstants.errorMessage(throwable)) }
                     }.collect { selected ->
-                        _uiState.update { it.copy(roadtrip = selected) }
+                        val hasPending =
+                            selected?.cities?.any { city ->
+                                city.events.any { it.isPendingSync }
+                            } == true
+                        _uiState.update {
+                            it.copy(
+                                roadtrip = selected,
+                                hasPendingSync = hasPending,
+                            )
+                        }
                     }
             }
         }
 
-        fun refresh(minDurationMs: Long = PresentationConstants.MIN_REFRESH_DURATION_MS) {
+        fun refresh(
+            minDurationMs: Long = PresentationConstants.MIN_REFRESH_DURATION_MS,
+            showIndicator: Boolean = true,
+        ) {
             viewModelScope.launch {
-                _uiState.update { it.copy(isRefreshing = true, errorMessage = null) }
-                // A espera pertence à apresentação para o gesto de refresh ter feedback perceptível.
-                var result: Result<Unit> = Result.success(Unit)
+                _uiState.update {
+                    it.copy(
+                        isRefreshing = showIndicator || it.isRefreshing,
+                        errorMessage = null,
+                    )
+                }
+                var result: Result<Unit>
                 val elapsed =
                     measureTimeMillis {
                         result =
@@ -93,7 +127,7 @@ class RoadtripDetailViewModel
                 }
                 _uiState.update { current ->
                     current.copy(
-                        isRefreshing = false,
+                        isRefreshing = !showIndicator && current.isRefreshing,
                         errorMessage = result.exceptionOrNull()?.let(PresentationConstants::errorMessage),
                     )
                 }
@@ -103,6 +137,27 @@ class RoadtripDetailViewModel
         fun dismissError() {
             _uiState.update { it.copy(errorMessage = null) }
         }
+
+        fun onToggleEventCompleted(eventId: String) {
+            viewModelScope.launch {
+                try {
+                    toggleEventCompletedUseCase(eventId)
+                } catch (e: Exception) {
+                    _uiState.update { it.copy(errorMessage = PresentationConstants.errorMessage(e)) }
+                }
+            }
+        }
+
+        fun onToggleEventSkipped(eventId: String) {
+            viewModelScope.launch {
+                try {
+                    toggleEventSkippedUseCase(eventId)
+                } catch (e: Exception) {
+                    _uiState.update { it.copy(errorMessage = PresentationConstants.errorMessage(e)) }
+                }
+            }
+        }
     }
 
-const val ROADTRIP_DETAIL_SCREEN_ARG_ROADTRIP_ID = "roadtripId"
+const val ROADTRIP_DETAIL_SCREEN_ARG_ROADTRIP_ID =
+    br.com.vapstor.roadlog.util.Constants.ROADTRIP_DETAIL_ARG

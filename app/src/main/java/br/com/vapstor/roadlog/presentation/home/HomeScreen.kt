@@ -1,28 +1,25 @@
 package br.com.vapstor.roadlog.presentation.home
 
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
+/**
+ * Tela inicial do aplicativo.
+ * Delega a renderização para [HomeContent] recebendo o [HomeUiState] imutável.
+ */
 @Composable
 fun HomeScreen(
     uiState: HomeUiState,
     onRefresh: () -> Unit,
     onSelectRoadtrip: (String) -> Unit,
-    onDismissError: () -> Unit = {},
     modifier: Modifier = Modifier,
+    onDismissError: () -> Unit = {},
 ) {
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-    ) { innerPadding ->
-        HomeContent(
-            uiState = uiState,
-            onRefresh = onRefresh,
-            onDismissError = onDismissError,
-            onSelectRoadtrip = onSelectRoadtrip,
-            modifier = Modifier.padding(innerPadding),
-        )
-    }
+    HomeContent(
+        uiState = uiState,
+        onRefresh = onRefresh,
+        onDismissError = onDismissError,
+        onSelectRoadtrip = onSelectRoadtrip,
+        modifier = modifier,
+    )
 }

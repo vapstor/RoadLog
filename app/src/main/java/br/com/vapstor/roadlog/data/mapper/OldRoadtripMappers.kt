@@ -7,6 +7,7 @@ import br.com.vapstor.roadlog.domain.model.City
 import br.com.vapstor.roadlog.domain.model.Event
 import br.com.vapstor.roadlog.domain.model.Roadtrip
 
+/** Extensões legadas que convertem diretamente DTOs remotos em modelos de domínio. */
 fun RoadtripDTO.toDomain(): Roadtrip =
     Roadtrip(
         id = id,

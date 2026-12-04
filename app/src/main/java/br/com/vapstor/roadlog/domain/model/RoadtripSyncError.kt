@@ -7,6 +7,9 @@ enum class RoadtripSyncErrorType {
     UNKNOWN,
 }
 
+/**
+ * Exceção customizada de sincronização mapeada para a camada de domínio.
+ */
 class RoadtripSyncException(
     val type: RoadtripSyncErrorType,
 ) : Exception()

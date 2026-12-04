@@ -1,16 +1,15 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Theme.RoadLog" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
-        <!-- Primary brand color. -->
-        <item name="colorPrimary">@color/purple_200</item>
-        <item name="colorPrimaryVariant">@color/purple_700</item>
-        <item name="colorOnPrimary">@color/black</item>
-        <!-- Secondary brand color. -->
-        <item name="colorSecondary">@color/teal_200</item>
-        <item name="colorSecondaryVariant">@color/teal_200</item>
-        <item name="colorOnSecondary">@color/black</item>
-        <!-- Status bar color. -->
-        <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
-        <!-- Customize your theme here. -->
+    <style name="Theme.RoadLog" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/roadlog_blue</item>
+        <item name="colorPrimaryVariant">@color/roadlog_navy</item>
+        <item name="colorOnPrimary">@color/roadlog_white</item>
+        <item name="colorSecondary">@color/roadlog_orange</item>
+        <item name="colorSecondaryVariant">@color/roadlog_orange</item>
+        <item name="colorOnSecondary">@color/roadlog_navy</item>
+        <item name="android:statusBarColor">@color/roadlog_navy</item>
+        <item name="android:navigationBarColor">@color/roadlog_navy</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
     </style>
 </resources>

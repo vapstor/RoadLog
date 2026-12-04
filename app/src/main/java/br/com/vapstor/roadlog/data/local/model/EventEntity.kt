@@ -5,6 +5,7 @@ import androidx.room3.ForeignKey
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
 
+/** Entidade Room que guarda o status local e a pendência de sincronização do evento. */
 @Entity(
     tableName = "events",
     foreignKeys = [
@@ -23,4 +24,5 @@ data class EventEntity(
     val title: String,
     val status: String,
     val updatedAt: String,
+    val isPendingSync: Boolean = false,
 )

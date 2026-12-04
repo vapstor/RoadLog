@@ -1,0 +1,17 @@
+<resources>
+    <style name="Theme.RoadLog" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/roadlog_blue</item>
+        <item name="colorPrimaryVariant">@color/roadlog_navy</item>
+        <item name="colorOnPrimary">@color/roadlog_white</item>
+        <item name="colorSecondary">@color/roadlog_orange</item>
+        <item name="colorSecondaryVariant">@color/roadlog_orange</item>
+        <item name="colorOnSecondary">@color/roadlog_navy</item>
+        <item name="android:statusBarColor">@color/roadlog_navy</item>
+        <item name="android:navigationBarColor">@color/roadlog_navy</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowSplashScreenBackground">@color/roadlog_navy</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/launcher_foreground</item>
+    </style>
+</resources>

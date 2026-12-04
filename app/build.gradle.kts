@@ -18,7 +18,7 @@ android {
 
     defaultConfig {
         applicationId = "br.com.vapstor.roadlog"
-        minSdk = 24
+        minSdk = 26
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
@@ -31,19 +31,17 @@ android {
             buildConfigField(
                 "String",
                 "ROADTRIP_BASE_URL",
-                "\"https://lobby-joseph-html-circles.trycloudflare.com/api/\"",
+                "\"https://attorney-eight-deaths-spoke.trycloudflare.com/api/\"",
             )
         }
         release {
-            optimization {
-                enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
-            }
-            buildConfigField(
-                "String",
-                "ROADTRIP_BASE_URL",
-                "\"https://api.exemplo.com/\"",
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
             )
+            buildConfigField("String", "ROADTRIP_BASE_URL", "\"http://10.0.2.2:3000/api/\"")
         }
     }
 
@@ -86,6 +84,9 @@ dependencies {
     ksp(libs.androidx.hilt.compiler)
 
     testImplementation(libs.junit)
+    testImplementation(libs.mockk)
+    testImplementation(libs.coroutines.test)
+    testImplementation(libs.turbine)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
 }

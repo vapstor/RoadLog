@@ -3,11 +3,11 @@ package br.com.vapstor.roadlog.presentation.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.vapstor.roadlog.data.sync.NetworkMonitor
-import br.com.vapstor.roadlog.domain.model.RoadtripSyncErrorType
-import br.com.vapstor.roadlog.domain.model.RoadtripSyncException
+import br.com.vapstor.roadlog.domain.repository.RoadtripRepo
 import br.com.vapstor.roadlog.domain.usecase.GetRoadtripsUseCase
 import br.com.vapstor.roadlog.domain.usecase.RefreshRoadtripsUseCase
 import br.com.vapstor.roadlog.presentation.PresentationConstants
+import br.com.vapstor.roadlog.presentation.components.ConnectionStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlin.system.measureTimeMillis
@@ -19,28 +19,25 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/**
- *  ViewModel para gerenciar o estado da tela inicial, incluindo a lista de roadtrips e o roadtrip selecionado.
- *  Ele utiliza o GetRoadtripUseCase para buscar os dados de roadtrips do repositório
- *  e expor o estado da UI através de um StateFlow.
- */
+/** Coordena o estado da tela inicial a partir do cache Room e da sincronização remota. */
 @HiltViewModel
 class HomeViewModel
     @Inject
     constructor(
         private val getRoadtripsUseCase: GetRoadtripsUseCase,
         private val refreshRoadtripsUseCase: RefreshRoadtripsUseCase,
+        private val roadtripRepo: RoadtripRepo,
         private val networkMonitor: NetworkMonitor,
     ) : ViewModel() {
         private val isLoading = MutableStateFlow(true)
         private val errorMessage = MutableStateFlow<String?>(null)
         private val selectedRoadtripId = MutableStateFlow<String?>(null)
 
-        // Filtra uma vez por emissão do Room, não a cada mudança de loading ou seleção.
         private val roadtripsFlow =
             getRoadtripsUseCase()
                 .catch { throwable ->
@@ -55,14 +52,30 @@ class HomeViewModel
                     }
                 }
 
+        private val connectivityFlow =
+            combine(networkMonitor.isOnline, roadtripRepo.isServerConnected) { online, serverConnected ->
+                when {
+                    !online -> ConnectionStatus.OFFLINE
+                    !serverConnected -> ConnectionStatus.SERVER_DISCONNECTED
+                    else -> ConnectionStatus.CONNECTED
+                }
+            }
+
         val uiState: StateFlow<HomeUiState> =
             combine(
                 roadtripsFlow,
                 isLoading,
                 selectedRoadtripId,
                 errorMessage,
-            ) { roadtrips, loading, selectedId, error ->
+                connectivityFlow,
+            ) { roadtrips, loading, selectedId, error, connectionStatus ->
                 val currentSelectedId = selectedId ?: roadtrips.firstOrNull()?.id
+                val hasPending =
+                    roadtrips.any { roadtrip ->
+                        roadtrip.cities.any { city ->
+                            city.events.any { it.isPendingSync }
+                        }
+                    }
 
                 HomeUiState(
                     isLoading = loading && roadtrips.isEmpty(),
@@ -70,6 +83,8 @@ class HomeViewModel
                     roadtrips = roadtrips,
                     selectedRoadtripId = currentSelectedId,
                     errorMessage = error,
+                    connectionStatus = connectionStatus,
+                    hasPendingSync = hasPending,
                 )
             }.stateIn(
                 scope = viewModelScope,
@@ -86,31 +101,35 @@ class HomeViewModel
         }
 
         init {
-            refresh(minDurationMs = 0L)
-            viewModelScope.launch {
-                networkMonitor.networkAvailable.collect {
-                    errorMessage.value = null
-                }
-            }
+            observeNetworkRecovery()
+            refresh(minDurationMs = 0L, showIndicator = false)
+        }
 
+        private fun observeNetworkRecovery() {
             viewModelScope.launch {
-                networkMonitor.networkLost.collect {
-                    errorMessage.value =
-                        PresentationConstants.errorMessage(
-                            RoadtripSyncException(RoadtripSyncErrorType.CONNECTION),
-                        )
+                // Ignora o estado inicial para não repetir o refresh da inicialização.
+                networkMonitor.isOnline.drop(1).collect { online ->
+                    if (online) {
+                        errorMessage.value = null
+                        refresh(minDurationMs = 0L, showIndicator = false)
+                    }
                 }
             }
         }
 
-        fun refresh(minDurationMs: Long = PresentationConstants.MIN_REFRESH_DURATION_MS) {
+        fun refresh(
+            minDurationMs: Long = PresentationConstants.MIN_REFRESH_DURATION_MS,
+            showIndicator: Boolean = true,
+        ) {
             viewModelScope.launch {
-                isLoading.value = true
+                if (showIndicator) {
+                    isLoading.value = true
+                }
                 errorMessage.value = null
-                // Mantém o indicador visível pelo tempo mínimo, mesmo com resposta local rápida.
+                var refreshResult: Result<Unit>
                 val elapsed =
                     measureTimeMillis {
-                        val result =
+                        refreshResult =
                             try {
                                 refreshRoadtripsUseCase()
                             } catch (cancellation: CancellationException) {
@@ -118,7 +137,7 @@ class HomeViewModel
                             } catch (exception: Exception) {
                                 Result.failure(exception)
                             }
-                        result.onFailure { throwable ->
+                        refreshResult.onFailure { throwable ->
                             errorMessage.value = PresentationConstants.errorMessage(throwable)
                         }
                     }

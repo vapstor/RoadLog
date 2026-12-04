@@ -2,6 +2,7 @@ package br.com.vapstor.roadlog.di
 
 import br.com.vapstor.roadlog.BuildConfig.ROADTRIP_BASE_URL
 import br.com.vapstor.roadlog.data.remote.api.RoadtripApiService
+import br.com.vapstor.roadlog.util.Constants
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -13,7 +14,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 
 /**
- *  Módulo para injeção de dependência
+ * Fornece o cliente Retrofit e a API usada pela sincronização de dados.
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -23,7 +24,7 @@ object NetworkModule {
             ignoreUnknownKeys = true
         }
 
-    val contentType = "application/json".toMediaType()
+    val contentType = Constants.API_CONTENT_TYPE.toMediaType()
 
     @Provides
     @Singleton

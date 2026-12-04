@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="roadlog_navy">#0B2D5B</color>
+    <color name="roadlog_blue">#2563EB</color>
+    <color name="roadlog_orange">#F57C00</color>
+    <color name="roadlog_clear_gray">#E5E7EB</color>
+    <color name="roadlog_white">#FFFFFF</color>
+    <color name="roadlog_dark_surface">#081B33</color>
     <color name="purple_200">#FFBB86FC</color>
     <color name="purple_500">#FF6200EE</color>
     <color name="purple_700">#FF3700B3</color>

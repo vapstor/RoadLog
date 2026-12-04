@@ -2,6 +2,7 @@ package br.com.vapstor.roadlog.data.remote.model
 
 import kotlinx.serialization.Serializable
 
+/** Estruturas serializáveis recebidas pela API de roadtrips. */
 @Serializable
 data class RoadtripDTO(
     val id: String,
@@ -26,4 +27,5 @@ data class EventDto(
     val title: String,
     val status: String,
     val updatedAt: String,
+    val isPendingSync: Boolean = false,
 )

@@ -1,5 +1,8 @@
 package br.com.vapstor.roadlog.domain.model
 
+/**
+ * Modelos de domínio representando uma viagem (roadtrip), suas cidades e eventos.
+ */
 data class Roadtrip(
     val id: String,
     val title: String,
@@ -21,4 +24,5 @@ data class Event(
     val title: String,
     val status: String,
     val updatedAt: String,
+    val isPendingSync: Boolean = false,
 )

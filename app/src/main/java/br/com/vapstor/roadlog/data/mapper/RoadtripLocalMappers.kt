@@ -7,9 +7,7 @@ import br.com.vapstor.roadlog.domain.model.City
 import br.com.vapstor.roadlog.domain.model.Event
 import br.com.vapstor.roadlog.domain.model.Roadtrip
 
-/**
- *  Mapeia uma entidade local de viagem para o modelo de domínio correspondente.
- */
+/** Converte os dados agregados do Room para o modelo de domínio. */
 fun RoadtripWithCitiesAndEvents.toDomain(): Roadtrip =
     Roadtrip(
         id = roadtrip.id,
@@ -37,4 +35,5 @@ fun EventEntity.toDomain(): Event =
         title = title,
         status = status,
         updatedAt = updatedAt,
+        isPendingSync = isPendingSync,
     )

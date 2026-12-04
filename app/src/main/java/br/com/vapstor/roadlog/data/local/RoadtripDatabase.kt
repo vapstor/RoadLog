@@ -6,6 +6,9 @@ import br.com.vapstor.roadlog.data.local.model.CityEntity
 import br.com.vapstor.roadlog.data.local.model.EventEntity
 import br.com.vapstor.roadlog.data.local.model.RoadtripEntity
 
+/**
+ * Banco de dados local (Room)
+ */
 @Database(
     entities = [
         RoadtripEntity::class,

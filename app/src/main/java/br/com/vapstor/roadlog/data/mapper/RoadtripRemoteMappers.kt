@@ -7,9 +7,7 @@ import br.com.vapstor.roadlog.data.remote.model.CityDTO
 import br.com.vapstor.roadlog.data.remote.model.EventDto
 import br.com.vapstor.roadlog.data.remote.model.RoadtripDTO
 
-/**
- *  Mapeia um DTO de viagem para a entidade local correspondente.
- */
+/** Converte DTOs remotos em entidades persistíveis pelo Room. */
 fun RoadtripDTO.toEntity(syncedAt: Long = System.currentTimeMillis()): RoadtripEntity =
     RoadtripEntity(
         id = id,

@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,18 +24,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import br.com.vapstor.roadlog.presentation.PresentationConstants
+import br.com.vapstor.roadlog.presentation.components.ConnectionStatus
 import br.com.vapstor.roadlog.presentation.components.RoadtripFeedbackBanner
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Apresenta estados de carregamento, feedback e a lista de roadtrips disponíveis. */
 @Composable
 fun HomeContent(
+    modifier: Modifier = Modifier,
     uiState: HomeUiState,
     onRefresh: () -> Unit,
     onSelectRoadtrip: (String) -> Unit,
     onDismissError: () -> Unit = {},
-    modifier: Modifier = Modifier,
 ) {
     // Os estados vazios e de erro ficam separados do conteúdo para não esconder dados existentes.
+    val feedbackMessage =
+        when (uiState.connectionStatus) {
+            ConnectionStatus.OFFLINE -> PresentationConstants.OFFLINE_BANNER_MESSAGE
+            else -> uiState.errorMessage
+        }
+
     PullToRefreshBox(
         isRefreshing = uiState.isRefreshing,
         onRefresh = onRefresh,
@@ -58,24 +65,31 @@ fun HomeContent(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    item {
+                    item(key = "header", contentType = "header") {
                         HeaderSection()
                     }
 
-                    uiState.errorMessage?.let { message ->
-                        item(key = "feedback") {
+                    feedbackMessage?.let { message ->
+                        item(key = "feedback", contentType = "feedback") {
                             RoadtripFeedbackBanner(
                                 message = message,
-                                onDismiss = onDismissError,
+                                onDismiss =
+                                    if (uiState.connectionStatus != ConnectionStatus.OFFLINE &&
+                                        uiState.errorMessage != null
+                                    ) {
+                                        onDismissError
+                                    } else {
+                                        null
+                                    },
                                 onRetry = onRefresh,
                             )
                         }
                     }
 
                     if (uiState.roadtrips.isEmpty()) {
-                        item(key = "empty_state") {
+                        item(key = "empty_state", contentType = "empty_state") {
                             Text(
-                                text = "Nenhuma roadtrip encontrada.",
+                                text = PresentationConstants.EMPTY_ROADTRIPS_MESSAGE,
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(vertical = 32.dp),
@@ -85,6 +99,7 @@ fun HomeContent(
                         items(
                             items = uiState.roadtrips,
                             key = { it.id },
+                            contentType = { "roadtrip_card" },
                         ) { roadtrip ->
                             RoadtripCard(
                                 roadtrip = roadtrip,
@@ -98,6 +113,7 @@ fun HomeContent(
     }
 }
 
+/** Apresenta o título e a orientação da tela inicial. */
 @Composable
 private fun HeaderSection() {
     Column(modifier = Modifier.padding(bottom = 8.dp)) {
@@ -111,7 +127,7 @@ private fun HeaderSection() {
                 tint = MaterialTheme.colorScheme.primary,
             )
             Text(
-                text = "Minhas Roadtrips",
+                text = PresentationConstants.HOME_TITLE,
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground,
@@ -119,7 +135,7 @@ private fun HeaderSection() {
         }
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "Selecione uma viagem para ver o roteiro completo",
+            text = PresentationConstants.HOME_SUBTITLE,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
